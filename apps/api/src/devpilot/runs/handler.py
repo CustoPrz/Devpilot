@@ -17,12 +17,13 @@ from devpilot.agents.code_review.agent import AGENT_NAME, AgentError, agent_vers
 from devpilot.agents.code_review.validate import validate_findings
 from devpilot.agents.recorder import RunCancelledError
 from devpilot.jobs.models import Job
+from devpilot.llm.types import ProviderError
 from devpilot.reviews.models import Finding
 from devpilot.runs import service
 from devpilot.runs.domain import TERMINAL, RunStatus
 from devpilot.runs.models import Run
 from devpilot.runs.recorder import DbRecorder
-from devpilot.runtime import WorkerContext
+from devpilot.runtime import DEFAULT_PROVIDER, WorkerContext
 from devpilot.sources.fixture import UnknownPullRequestError
 
 log = logging.getLogger("devpilot.runs")
@@ -45,7 +46,12 @@ async def handle_code_review(job: Job, ctx: WorkerContext) -> None:
         if job.attempts < job.max_attempts:
             raise  # transient: the queue retries, and the next attempt restarts the run
         log.exception("run %s failed on its last attempt", run_id)
-        await _finish_failed(ctx, run_id, f"Unexpected error: {type(exc).__name__}")
+        message = (
+            str(exc)
+            if isinstance(exc, ProviderError)
+            else (f"Unexpected error: {type(exc).__name__}")
+        )
+        await _finish_failed(ctx, run_id, message)
 
 
 async def _start(ctx: WorkerContext, run_id: UUID) -> bool:
@@ -65,7 +71,11 @@ async def _start(ctx: WorkerContext, run_id: UUID) -> bool:
 
 async def _execute(ctx: WorkerContext, run_id: UUID, recorder: DbRecorder) -> None:
     async with ctx.sessions() as s:
-        pr_id = (await s.execute(select(Run.input).where(Run.id == run_id))).scalar_one()["pr_id"]
+        run_input = (await s.execute(select(Run.input).where(Run.id == run_id))).scalar_one()
+    pr_id = run_input["pr_id"]
+    entry = ctx.providers.get(run_input.get("provider", DEFAULT_PROVIDER))
+    if entry is None:
+        raise AgentError("The provider chosen for this run is not enabled on this worker.")
 
     async with recorder.step(
         "system", "Snapshot pull request", {"source": "fixture", "pr": pr_id}
@@ -85,11 +95,11 @@ async def _execute(ctx: WorkerContext, run_id: UUID, recorder: DbRecorder) -> No
         run = await s.get(Run, run_id)
         assert run is not None
         run.snapshot = snapshot.model_dump(exclude={"head_contents"})
-        run.agent_version = agent_version(ctx.agent_config)
-        run.provider = ctx.provider.name
-        run.model = ctx.agent_config.model
+        run.agent_version = agent_version(entry.agent_config)
+        run.provider = entry.provider.name
+        run.model = entry.agent_config.model
 
-    outcome = await run_review(snapshot, ctx.provider, recorder, ctx.agent_config)
+    outcome = await run_review(snapshot, entry.provider, recorder, entry.agent_config)
 
     async with recorder.step(
         "system", "Validate line references", {"findings": len(outcome.submission.findings)}

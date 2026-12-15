@@ -20,7 +20,7 @@ from devpilot.llm.types import (
 from devpilot.sources.models import PullRequestSnapshot
 
 AGENT_NAME = "code_review"
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 SYSTEM_PROMPT = """You review pull requests for correctness, security and maintainability.
 
 Rules:
@@ -29,8 +29,15 @@ Rules:
 - Comment only on lines that appear in a file's diff, using the line number shown at the start
   of the diff line.
 - Report real problems with a concrete consequence. Do not report style preferences.
-- Finish by calling submit_review exactly once.
+- Work through tools: list_changed_files, then get_file_diff for each file you review; read_file
+  and search_repo only when you need more context.
+- Finish by calling submit_review exactly once. An empty findings list is a valid review.
 """
+REMINDER = (
+    "You have not submitted a review. Call the submit_review tool now with your summary and "
+    "findings (an empty list is fine). Do not answer in plain text."
+)
+MAX_SCHEMA_ERRORS_SHOWN = 8
 
 
 @dataclass(frozen=True)
@@ -47,6 +54,7 @@ def agent_version(config: AgentConfig) -> str:
         {
             "prompt_version": PROMPT_VERSION,
             "system": SYSTEM_PROMPT,
+            "reminder": REMINDER,
             "model": config.model,
             "limits": [config.max_iterations, config.max_total_tokens, config.max_output_tokens],
             "tools": [t.model_dump() for t in ReviewTools.specs()],
@@ -89,6 +97,8 @@ async def run_review(
         )
     ]
     total = Usage(input_tokens=0, output_tokens=0, estimated=False)
+    reminders_left = 1
+    schema_rejected = False
 
     for iteration in range(1, config.max_iterations + 1):
         await recorder.check_cancelled()
@@ -117,10 +127,14 @@ async def run_review(
         )
         if total.input_tokens + total.output_tokens > config.max_total_tokens:
             raise AgentError(f"Token budget of {config.max_total_tokens} exceeded.")
+        messages.append(Message(role="assistant", content=response.content or [TextBlock(text="")]))
         if not response.tool_calls:
-            raise AgentError("The model stopped without submitting a review.")
+            if reminders_left:
+                reminders_left -= 1
+                messages.append(Message(role="user", content=[TextBlock(text=REMINDER)]))
+                continue
+            raise AgentError(_stopped_message(schema_rejected))
 
-        messages.append(Message(role="assistant", content=response.content))
         results: list[ToolResultBlock] = []
         for call in response.tool_calls:
             if call.name == SUBMIT:
@@ -130,8 +144,16 @@ async def run_review(
                     try:
                         submission = ReviewSubmission.model_validate(call.input)
                     except ValidationError as exc:
+                        # Self-correction: the model sees exactly what was wrong and may resubmit,
+                        # within the same iteration budget. Nothing invalid is ever stored.
                         st.output = {"valid": False, "errors": exc.error_count()}
-                        raise AgentError("The submitted review does not match the schema.") from exc
+                        schema_rejected = True
+                        results.append(
+                            ToolResultBlock(
+                                tool_use_id=call.id, content=_schema_errors(exc), is_error=True
+                            )
+                        )
+                        continue
                     st.output = {"valid": True, "findings": len(submission.findings)}
                 return ReviewOutcome(submission=submission, usage=total)
 
@@ -145,4 +167,23 @@ async def run_review(
             results.append(ToolResultBlock(tool_use_id=call.id, content=content, is_error=is_error))
         messages.append(Message(role="user", content=list(results)))
 
+    if schema_rejected:
+        raise AgentError(_stopped_message(schema_rejected))
     raise AgentError(f"No review submitted within {config.max_iterations} model calls.")
+
+
+def _stopped_message(schema_rejected: bool) -> str:
+    if schema_rejected:
+        return "The submitted review does not match the schema."
+    return "The model stopped without submitting a review."
+
+
+def _schema_errors(exc: ValidationError) -> str:
+    lines = [
+        f"- {'.'.join(str(p) for p in e['loc']) or '(root)'}: {e['msg']}"
+        for e in exc.errors()[:MAX_SCHEMA_ERRORS_SHOWN]
+    ]
+    more = exc.error_count() - len(lines)
+    if more > 0:
+        lines.append(f"- and {more} more")
+    return "submit_review was rejected; fix these fields and call it again:\n" + "\n".join(lines)

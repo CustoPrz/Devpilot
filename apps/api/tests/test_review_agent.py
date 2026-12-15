@@ -128,3 +128,66 @@ async def test_cancellation_stops_at_a_step_boundary(snapshot: PullRequestSnapsh
 def test_agent_version_changes_when_behaviour_changes() -> None:
     assert agent_version(CONFIG) == agent_version(AgentConfig(model=FAKE_MODEL))
     assert agent_version(CONFIG) != agent_version(AgentConfig(model=FAKE_MODEL, max_iterations=9))
+
+
+class _Replay:
+    """Plays fixed responses in order; for loop behaviour the scripted provider cannot show."""
+
+    name = "replay"
+
+    def __init__(self, turns: list[list[Any]]) -> None:
+        self.turns = turns
+        self.requests: list[Any] = []
+
+    async def complete(self, request: Any) -> Any:
+        from devpilot.llm.types import LLMResponse, TextBlock, ToolUseBlock, Usage
+
+        self.requests.append(request)
+        turn = self.turns[len(self.requests) - 1]
+        content: list[Any] = [
+            TextBlock(text=t) if isinstance(t, str) else ToolUseBlock(id=f"c{i}", **t)
+            for i, t in enumerate(turn)
+        ]
+        calls = any(isinstance(b, ToolUseBlock) for b in content)
+        return LLMResponse(
+            model="replay",
+            content=content,
+            stop_reason="tool_use" if calls else "end_turn",
+            usage=Usage(input_tokens=1, output_tokens=1),
+        )
+
+
+GOOD = {"summary": "Fine.", "findings": []}
+
+
+async def test_schema_errors_go_back_to_the_model_which_can_correct_them(
+    snapshot: PullRequestSnapshot,
+) -> None:
+    bad = {"summary": "x", "findings": [{"file": "a.py", "line": 0}]}
+    model = _Replay(
+        [
+            [{"name": "submit_review", "input": bad}],
+            [{"name": "submit_review", "input": GOOD}],
+        ]
+    )
+    rec = MemoryRecorder()
+    outcome = await run_review(snapshot, model, rec, CONFIG)
+
+    assert outcome.submission.summary == "Fine."
+    feedback = model.requests[1].messages[-1].content[0]
+    assert feedback.is_error is True
+    assert "findings.0.line" in feedback.content
+    validations = [s.output["valid"] for s in rec.steps if s.name == "Validate output schema"]
+    assert validations == [False, True]
+
+
+async def test_a_text_only_answer_gets_one_reminder_then_fails(
+    snapshot: PullRequestSnapshot,
+) -> None:
+    recovered = _Replay([["I reviewed it."], [{"name": "submit_review", "input": GOOD}]])
+    outcome = await run_review(snapshot, recovered, MemoryRecorder(), CONFIG)
+    assert outcome.submission.findings == []
+
+    stubborn = _Replay([["Looks fine."], ["Still fine."]])
+    with pytest.raises(AgentError, match="stopped without submitting"):
+        await run_review(snapshot, stubborn, MemoryRecorder(), CONFIG)

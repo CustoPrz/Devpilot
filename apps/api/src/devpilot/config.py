@@ -18,10 +18,15 @@ class Settings(BaseSettings):
     job_lease_seconds: int = 60
     job_poll_interval_seconds: float = 1.0
 
-    # Sources and providers (ADR-0005: only the fake provider exists until a budget is set)
+    # Sources and providers. The scripted fake provider is always available. A local model
+    # through Ollama is enabled by setting ollama_model (ADR-0009). Paid providers stay off
+    # until a budget is defined (ADR-0005).
     fixtures_dir: Path = Path(__file__).resolve().parents[4] / "fixtures" / "prs"
-    llm_provider: str = "fake"
     fake_latency_seconds: float = 0.8  # makes live progress visible in development
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str | None = None  # e.g. "qwen3:8b"; None disables the local provider
+    ollama_context_tokens: int = 16_384
+    ollama_timeout_seconds: float = 300.0
 
 
 @lru_cache

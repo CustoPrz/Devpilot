@@ -2,7 +2,15 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useIntl } from "react-intl";
 
-import { ApiError, useCreateRun, useFixtures, useRuns } from "../../api/client";
+import {
+  ApiError,
+  useCreateRun,
+  useFixtures,
+  useProviders,
+  useRuns,
+  type ProviderId,
+} from "../../api/client";
+import { ReviewerTag, useProviderLabel } from "./Reviewer";
 import { Button } from "../../components/Button";
 import { Empty, ErrorState, Loading, SampleTag } from "../../components/States";
 import { Status } from "../../components/Status";
@@ -17,13 +25,19 @@ export function RunsPage() {
   const runs = useRuns();
   const fixtures = useFixtures();
   const create = useCreateRun();
+  const providers = useProviders();
+  const providerLabel = useProviderLabel();
   const [prId, setPrId] = useState("");
+  const [providerId, setProviderId] = useState<ProviderId>("fake");
   const selected = prId || fixtures.data?.[0]?.id || "";
+  const chosen = providers.data?.find((p) => p.id === providerId);
+  const ready = chosen?.state === "ready";
+  const local = providers.data?.find((p) => p.id === "ollama");
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!selected) return;
-    create.mutate(selected, {
+    if (!selected || !ready) return;
+    create.mutate({ prId: selected, provider: providerId }, {
       onSuccess: (run) => void navigate({ to: "/runs/$runId", params: { runId: run.id } }),
     });
   };
@@ -57,12 +71,41 @@ export function RunsPage() {
               ))}
             </select>
           </label>
-          <Button variant="primary" type="submit" disabled={!selected || create.isPending}>
+          <label className={styles.reviewerField}>
+            <span className={styles.label}>{t("runs.new.reviewer")}</span>
+            <select
+              className={styles.select}
+              value={providerId}
+              onChange={(e) => setProviderId(e.target.value as ProviderId)}
+              disabled={!providers.data}
+              aria-describedby="new-run-provider-hint"
+            >
+              {(providers.data ?? []).map((p) => (
+                <option key={p.id} value={p.id} disabled={p.state !== "ready"}>
+                  {p.state === "ready"
+                    ? providerLabel(p)
+                    : t(`provider.state.${p.state}`, { label: providerLabel(p) })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button variant="primary" type="submit" disabled={!selected || !ready || create.isPending}>
             {create.isPending ? t("runs.new.starting") : t("runs.new.submit")}
           </Button>
         </form>
         <p id="new-run-hint" className={styles.hint}>
           {t("runs.new.hint")}
+        </p>
+        <p id="new-run-provider-hint" className={styles.hint}>
+          {chosen?.id === "ollama"
+            ? t("provider.ollama.hint", { model: chosen.model })
+            : t("provider.fake.hint")}
+          {local && local.state !== "ready" ? (
+            <>
+              {" "}
+              {t("provider.ollama.unavailable", { model: local.model })}
+            </>
+          ) : null}
         </p>
         {create.isError ? (
           <p className={styles.formError} role="alert">
@@ -83,7 +126,7 @@ export function RunsPage() {
         ) : (
           <>
           <p className={styles.sampleNote}>
-            <SampleTag title={t("common.fakeProviderHint")}>{t("common.sample")}</SampleTag> {t("runs.sampleNote")}
+            <SampleTag>{t("common.sample")}</SampleTag> {t("runs.sampleNote")}
           </p>
           <table className={styles.table}>
             <caption className="visually-hidden">{t("runs.table.caption")}</caption>
@@ -98,6 +141,7 @@ export function RunsPage() {
                   {t("runs.col.duration")}
                 </th>
                 <th scope="col">{t("runs.col.started")}</th>
+                <th scope="col">{t("runs.col.reviewer")}</th>
                 <th scope="col">{t("runs.col.agent")}</th>
               </tr>
             </thead>
@@ -125,6 +169,9 @@ export function RunsPage() {
                   <td className={`${styles.num} ${styles.mono}`}>{duration(run.duration_ms)}</td>
                   <td className="tnum">
                     {intl.formatDate(run.created_at, { dateStyle: "medium", timeStyle: "short" })}
+                  </td>
+                  <td>
+                    <ReviewerTag provider={run.provider} model={run.model} />
                   </td>
                   <td className={styles.mono}>{run.agent_version ?? "–"}</td>
                 </tr>

@@ -7,10 +7,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from devpilot.api import runs, sources
+from devpilot.api import providers, runs, sources
 from devpilot.api.deps import ensure_default_workspace
 from devpilot.config import Settings, get_settings
 from devpilot.db import make_engine, make_sessionmaker
+from devpilot.runtime import build_providers
 from devpilot.sources.fixture import FixtureSource
 
 
@@ -23,6 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.engine = engine
         app.state.sessions = make_sessionmaker(engine)
         app.state.source = FixtureSource(settings.fixtures_dir)
+        app.state.providers = build_providers(settings)
         try:
             app.state.workspace_id = await ensure_default_workspace(app.state.sessions)
         except Exception:
@@ -33,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="DevPilot API", version="0.1.0", lifespan=lifespan)
     app.include_router(runs.router)
     app.include_router(sources.router)
+    app.include_router(providers.router)
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> JSONResponse:

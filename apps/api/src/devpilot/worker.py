@@ -54,7 +54,7 @@ async def serve() -> None:
     ctx = WorkerContext.build(make_sessionmaker(engine), settings)
     worker_id = f"{socket.gethostname()}:{os.getpid()}"
     lease = timedelta(seconds=settings.job_lease_seconds)
-    log.info("worker %s started (provider: %s)", worker_id, ctx.provider.name)
+    log.info("worker %s started (providers: %s)", worker_id, ", ".join(ctx.providers))
     try:
         while True:
             if not await run_once(ctx, worker_id, lease):

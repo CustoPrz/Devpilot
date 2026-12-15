@@ -4,11 +4,12 @@ import { useIntl } from "react-intl";
 
 import { ApiError, TERMINAL, useCancelRun, useRun, useRunEvents, type RunDetail } from "../../api/client";
 import { Button } from "../../components/Button";
-import { Empty, ErrorState, Loading, SampleTag } from "../../components/States";
+import { Empty, ErrorState, Loading } from "../../components/States";
 import { Status } from "../../components/Status";
 import { useFormatDuration, useRichT, useT } from "../../i18n";
 import { runRoute } from "../../router";
 import { ProofSheet } from "./ProofSheet";
+import { ReviewerTag } from "./Reviewer";
 import styles from "./RunInspector.module.css";
 import { StepLedger } from "./StepLedger";
 
@@ -82,7 +83,6 @@ function Inspector({ run, live }: { run: RunDetail; live: ReadonlySet<string> })
   const totalMs =
     run.duration_ms ??
     (lastStep ? lastStep.offset_ms + (lastStep.duration_ms ?? 0) : 0);
-  const fake = run.provider === "fake";
   const canCancel = run.status === "queued" || run.status === "running";
   const active = !TERMINAL.has(run.status);
   const elapsed = useElapsed(run.started_at, active);
@@ -122,11 +122,7 @@ function Inspector({ run, live }: { run: RunDetail; live: ReadonlySet<string> })
           <div>
             <dt>{t("run.fact.provider")}</dt>
             <dd>
-              {fake ? (
-                <SampleTag title={t("common.fakeProviderHint")}>{t("common.fakeProvider")}</SampleTag>
-              ) : (
-                (run.provider ?? "–")
-              )}
+              <ReviewerTag provider={run.provider} model={run.model} detailed />
             </dd>
           </div>
           <div>

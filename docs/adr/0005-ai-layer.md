@@ -1,6 +1,6 @@
 # ADR-0005 — Own thin AI layer; no live model calls until a budget is defined
 
-- Status: Accepted (2026-12-15)
+- Status: Accepted (2026-12-15). Amended by ADR-0009 (local models).
 
 ## Context
 Anthropic will be the provider. The author does not want any live model integration yet: no spend and no API key. The system must nevertheless be fully developable and testable.

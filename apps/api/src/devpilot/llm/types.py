@@ -71,6 +71,10 @@ class LLMResponse(BaseModel):
         return [b for b in self.content if isinstance(b, ToolUseBlock)]
 
 
+class ProviderError(Exception):
+    """The provider could not answer (unreachable, timeout, model missing). Retryable."""
+
+
 class LLMProvider(Protocol):
     name: str
 

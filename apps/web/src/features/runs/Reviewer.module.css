@@ -1,0 +1,11 @@
+.local {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.model {
+  font: var(--text-code);
+  color: var(--text-primary);
+}

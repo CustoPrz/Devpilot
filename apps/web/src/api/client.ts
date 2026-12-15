@@ -13,6 +13,8 @@ export type FindingOut = S["FindingOut"];
 export type ChangedFile = S["ChangedFile"];
 export type Hunk = S["Hunk"];
 export type FixturePullRequest = S["FixturePullRequest"];
+export type ProviderInfo = S["ProviderInfo"];
+export type ProviderId = ProviderInfo["id"];
 
 export const TERMINAL: ReadonlySet<RunStatus> = new Set(["succeeded", "failed", "cancelled"]);
 
@@ -47,6 +49,7 @@ export const keys = {
   runs: ["runs"] as const,
   run: (id: string) => ["runs", id] as const,
   fixtures: ["sources", "fixtures"] as const,
+  providers: ["providers"] as const,
 };
 
 export function useFixtures() {
@@ -54,6 +57,15 @@ export function useFixtures() {
     queryKey: keys.fixtures,
     queryFn: () => request<FixturePullRequest[]>("/api/sources/fixtures"),
     staleTime: Infinity,
+  });
+}
+
+export function useProviders() {
+  return useQuery({
+    queryKey: keys.providers,
+    queryFn: () => request<ProviderInfo[]>("/api/providers"),
+    // Readiness changes outside the app (Ollama started or stopped), so keep it fresh.
+    refetchInterval: 15_000,
   });
 }
 
@@ -77,8 +89,11 @@ export function useRun(id: string) {
 export function useCreateRun() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (prId: string) =>
-      request<RunSummary>("/api/runs", { method: "POST", body: JSON.stringify({ pr_id: prId }) }),
+    mutationFn: ({ prId, provider }: { prId: string; provider: ProviderId }) =>
+      request<RunSummary>("/api/runs", {
+        method: "POST",
+        body: JSON.stringify({ pr_id: prId, provider }),
+      }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.runs }),
   });
 }

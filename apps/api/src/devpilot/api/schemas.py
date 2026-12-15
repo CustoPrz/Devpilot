@@ -27,6 +27,15 @@ class FixturePullRequest(PullRequestRef):
 
 class CreateRunRequest(BaseModel):
     pr_id: str = Field(min_length=1, max_length=200)
+    provider: Literal["fake", "ollama"] = "fake"
+
+
+class ProviderInfo(BaseModel):
+    id: Literal["fake", "ollama"]
+    kind: Literal["scripted", "local"]
+    model: str
+    # ready: usable now. unreachable / model_missing: configured but not usable yet.
+    state: Literal["ready", "unreachable", "model_missing"]
 
 
 class RunSummary(BaseModel):
@@ -35,6 +44,7 @@ class RunSummary(BaseModel):
     agent: str
     pr: PullRequestRef
     provider: str | None
+    model: str | None
     agent_version: str | None
     created_at: datetime
     started_at: datetime | None
@@ -79,7 +89,6 @@ class FindingOut(BaseModel):
 
 class RunDetail(RunSummary):
     summary: str | None
-    model: str | None
     input_tokens: int | None
     output_tokens: int | None
     usage_estimated: bool | None

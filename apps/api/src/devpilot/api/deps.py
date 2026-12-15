@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from devpilot.runs.models import Workspace
+from devpilot.runtime import ProviderEntry
 from devpilot.sources.fixture import FixtureSource
 
 DEFAULT_WORKSPACE = "personal"
@@ -20,6 +21,11 @@ def get_sessions(request: Request) -> async_sessionmaker[AsyncSession]:
 def get_source(request: Request) -> FixtureSource:
     source: FixtureSource = request.app.state.source
     return source
+
+
+def get_providers(request: Request) -> dict[str, ProviderEntry]:
+    providers: dict[str, ProviderEntry] = request.app.state.providers
+    return providers
 
 
 def get_workspace_id(request: Request) -> UUID:

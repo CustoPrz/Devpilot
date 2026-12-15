@@ -95,6 +95,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Providers */
+        get: operations["list_providers_api_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -149,6 +166,12 @@ export interface components {
         CreateRunRequest: {
             /** Pr Id */
             pr_id: string;
+            /**
+             * Provider
+             * @default fake
+             * @enum {string}
+             */
+            provider: "fake" | "ollama";
         };
         /** DiffLine */
         DiffLine: {
@@ -239,6 +262,26 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["DiffLine"][];
         };
+        /** ProviderInfo */
+        ProviderInfo: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "fake" | "ollama";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "scripted" | "local";
+            /** Model */
+            model: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "unreachable" | "model_missing";
+        };
         /** PullRequestRef */
         PullRequestRef: {
             /** Id */
@@ -269,6 +312,8 @@ export interface components {
             pr: components["schemas"]["PullRequestRef"];
             /** Provider */
             provider: string | null;
+            /** Model */
+            model: string | null;
             /** Agent Version */
             agent_version: string | null;
             /**
@@ -290,8 +335,6 @@ export interface components {
             error: string | null;
             /** Summary */
             summary: string | null;
-            /** Model */
-            model: string | null;
             /** Input Tokens */
             input_tokens: number | null;
             /** Output Tokens */
@@ -327,6 +370,8 @@ export interface components {
             pr: components["schemas"]["PullRequestRef"];
             /** Provider */
             provider: string | null;
+            /** Model */
+            model: string | null;
             /** Agent Version */
             agent_version: string | null;
             /**
@@ -574,6 +619,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FixturePullRequest"][];
+                };
+            };
+        };
+    };
+    list_providers_api_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderInfo"][];
                 };
             };
         };

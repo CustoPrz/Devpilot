@@ -12,7 +12,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from devpilot.api.deps import get_sessions, get_source, get_workspace_id
+from devpilot.api.deps import get_providers, get_sessions, get_source, get_workspace_id
 from devpilot.api.schemas import (
     CreateRunRequest,
     FindingOut,
@@ -28,6 +28,7 @@ from devpilot.runs import service
 from devpilot.runs.domain import TERMINAL, InvalidTransitionError, cancel_target
 from devpilot.runs.handler import AGENT_NAME, JOB_KIND
 from devpilot.runs.models import Run, RunEvent
+from devpilot.runtime import ProviderEntry
 from devpilot.sources.fixture import FixtureSource
 from devpilot.sources.models import ChangedFile
 
@@ -43,16 +44,28 @@ async def create_run(
     body: CreateRunRequest,
     sessions: Sessions,
     source: Annotated[FixtureSource, Depends(get_source)],
+    providers: Annotated[dict[str, ProviderEntry], Depends(get_providers)],
     workspace_id: Annotated[UUID, Depends(get_workspace_id)],
 ) -> RunSummary:
     meta = next((m for m in source.list() if m.id == body.pr_id), None)
     if meta is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown pull request.")
+    entry = providers.get(body.provider)
+    if entry is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Provider not enabled.")
     async with sessions.begin() as s:
         run = Run(
             workspace_id=workspace_id,
             agent=AGENT_NAME,
-            input={"source": "fixture", "pr_id": meta.id, "pr": meta.model_dump()},
+            input={
+                "source": "fixture",
+                "pr_id": meta.id,
+                "pr": meta.model_dump(),
+                "provider": entry.id,
+            },
+            # Known at creation, so a queued run already says who will review it.
+            provider=entry.provider.name,
+            model=entry.agent_config.model,
         )
         s.add(run)
         await s.flush()
@@ -114,7 +127,6 @@ async def get_run(
     return RunDetail(
         **summary.model_dump(),
         summary=run.summary,
-        model=run.model,
         input_tokens=run.input_tokens,
         output_tokens=run.output_tokens,
         usage_estimated=run.usage_estimated,
@@ -235,6 +247,7 @@ def _summary(run: Run, kept: int, dropped: int) -> RunSummary:
         agent=run.agent,
         pr=PullRequestRef.model_validate(pr),
         provider=run.provider,
+        model=run.model,
         agent_version=run.agent_version,
         created_at=run.created_at,
         started_at=run.started_at,
