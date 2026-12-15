@@ -72,3 +72,38 @@ jobs:
           git diff --exit-code -- src/api/schema.d.ts
       - name: Type check and build
         run: pnpm build
+
+  demo-image:
+    # Builds the public demo image and boots it against a throwaway Postgres:
+    # migrations, recorded-run seed, /health, the web app and the demo session.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: devpilot
+          POSTGRES_PASSWORD: devpilot-ci
+          POSTGRES_DB: devpilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U devpilot"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t devpilot-demo .
+      - name: Boot and smoke test
+        run: |
+          docker run -d --name demo --network host \
+            -e DEVPILOT_DATABASE_URL=postgres://devpilot:devpilot-ci@localhost:5432/devpilot \
+            -e DEVPILOT_PUBLIC_URL=http://localhost:8000 \
+            -e PORT=8000 devpilot-demo
+          for i in $(seq 1 60); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs localhost:8000/health | grep -q '"database":"ok"'
+          curl -fs localhost:8000/ | grep -qi '<div id="root"'
+          curl -fs localhost:8000/runs/anything | grep -qi '<div id="root"'
+          curl -fs localhost:8000/api/session | grep -q '"demo":true'
+          curl -fs localhost:8000/api/runs | grep -q '"recorded":true'
+      - name: Container logs
+        if: always()
+        run: docker logs demo

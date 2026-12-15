@@ -69,6 +69,8 @@ class RunSummary(BaseModel):
     findings_kept: int
     findings_dropped: int
     error: str | None
+    # A real run imported into the public demo from a development machine (demo/recorded.json).
+    recorded: bool = False
 
 
 class StepUsage(BaseModel):
@@ -236,6 +238,7 @@ class EvalSummary(BaseModel):
     agent_version: str
     created_at: datetime
     totals: EvalTotals
+    recorded: bool = False  # imported into the public demo from a real local run
 
 
 class EvalFindingRef(BaseModel):

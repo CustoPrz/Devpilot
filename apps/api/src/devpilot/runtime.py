@@ -40,7 +40,7 @@ def build_providers(settings: Settings) -> dict[str, ProviderEntry]:
             agent_config=AgentConfig(model=FAKE_MODEL),
         )
     }
-    if settings.ollama_model:
+    if settings.ollama_model and not settings.demo:
         entries["ollama"] = ProviderEntry(
             id="ollama",
             kind="local",

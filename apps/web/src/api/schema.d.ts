@@ -679,6 +679,11 @@ export interface components {
              */
             created_at: string;
             totals: components["schemas"]["EvalTotals"];
+            /**
+             * Recorded
+             * @default false
+             */
+            recorded: boolean;
             /** Cases */
             cases: components["schemas"]["EvalCaseResult"][];
         };
@@ -725,6 +730,11 @@ export interface components {
              */
             created_at: string;
             totals: components["schemas"]["EvalTotals"];
+            /**
+             * Recorded
+             * @default false
+             */
+            recorded: boolean;
         };
         /** EvalTotals */
         EvalTotals: {
@@ -965,6 +975,11 @@ export interface components {
             findings_dropped: number;
             /** Error */
             error: string | null;
+            /**
+             * Recorded
+             * @default false
+             */
+            recorded: boolean;
             /** Summary */
             summary: string | null;
             /** Input Tokens */
@@ -1028,6 +1043,11 @@ export interface components {
             findings_dropped: number;
             /** Error */
             error: string | null;
+            /**
+             * Recorded
+             * @default false
+             */
+            recorded: boolean;
         };
         /** SessionInfo */
         SessionInfo: {
@@ -1039,6 +1059,11 @@ export interface components {
             user: components["schemas"]["SessionUser"] | null;
             /** Install Url */
             install_url: string | null;
+            /**
+             * Demo
+             * @default false
+             */
+            demo: boolean;
         };
         /** SessionUser */
         SessionUser: {

@@ -33,7 +33,8 @@ target_metadata = Base.metadata
 
 # Callers (e.g. the test suite) may set sqlalchemy.url explicitly; otherwise use settings.
 if not config.get_main_option("sqlalchemy.url"):
-    config.set_main_option("sqlalchemy.url", str(get_settings().database_url))
+    # configparser treats "%" as interpolation; URL-encoded passwords contain it.
+    config.set_main_option("sqlalchemy.url", str(get_settings().database_url).replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

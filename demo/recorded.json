@@ -1,0 +1,4656 @@
+{
+ "format": 1,
+ "eval_runs": [
+  {
+   "suite": "code-review",
+   "provider": "ollama",
+   "model": "qwen3:8b",
+   "agent_version": "52bcfef33dd0",
+   "cases": [
+    {
+     "id": "ledger-ui-212",
+     "pr_id": "ledger-ui-212",
+     "title": "Documentation-only change with nothing to report",
+     "expected": [],
+     "acceptable": []
+    },
+    {
+     "id": "linkshelf-1",
+     "pr_id": "linkshelf-1",
+     "title": "Link store with three seeded defects",
+     "expected": [
+      {
+       "id": "sql-injection-search",
+       "file": "linkshelf/store.py",
+       "lines": [
+        46,
+        50
+       ],
+       "title": "search() interpolates the term into SQL with an f-string"
+      },
+      {
+       "id": "mutable-default-tags",
+       "file": "linkshelf/store.py",
+       "lines": [
+        22,
+        27
+       ],
+       "title": "create() mutates a mutable default list, so tags leak between calls"
+      },
+      {
+       "id": "admin-when-unset",
+       "file": "linkshelf/admin.py",
+       "lines": [
+        6,
+        8
+       ],
+       "title": "With LINKSHELF_ADMIN_TOKEN unset, a request without a token is admin"
+      }
+     ],
+     "acceptable": [
+      {
+       "id": "expiry-test-fixed-date",
+       "file": "tests/test_store.py",
+       "lines": [
+        1,
+        31
+       ],
+       "title": "Tests use fixed dates or miss search edge cases"
+      }
+     ]
+    },
+    {
+     "id": "payments-api-87",
+     "pr_id": "payments-api-87",
+     "title": "Webhook rate limiting with two seeded defects",
+     "expected": [
+      {
+       "id": "spoofable-client-key",
+       "file": "app/webhooks/ratelimit.py",
+       "lines": [
+        11,
+        13
+       ],
+       "title": "The rate-limit key trusts a client-supplied X-Forwarded-For header"
+      },
+      {
+       "id": "non-atomic-expiry",
+       "file": "app/webhooks/ratelimit.py",
+       "lines": [
+        17,
+        20
+       ],
+       "title": "INCR and EXPIRE are separate calls, so a counter can be left without a TTL"
+      }
+     ],
+     "acceptable": [
+      {
+       "id": "missing-retry-after",
+       "file": "app/main.py",
+       "lines": [
+        12,
+        13
+       ],
+       "title": "The 429 response has no Retry-After header"
+      }
+     ]
+    }
+   ],
+   "id": "2f2b21ea-8ef1-4fab-abf4-1234f9d22332",
+   "created_at": "2026-12-16T07:33:50.019805+00:00",
+   "updated_at": "2026-12-16T07:33:50.019805+00:00"
+  }
+ ],
+ "runs": [
+  {
+   "status": "succeeded",
+   "agent": "code_review",
+   "input": {
+    "pr": {
+     "id": "payments-api-87",
+     "repo": "sample-org/payments-api",
+     "title": "Add rate limiting to webhook endpoint",
+     "author": "lmartin",
+     "number": 87,
+     "base_ref": "main",
+     "base_sha": "a1c4e09",
+     "head_ref": "feat/webhook-ratelimit",
+     "head_sha": "3e7b9d1",
+     "description": "Limits each client to 120 webhook deliveries per minute using a Redis counter."
+    },
+    "pr_id": "payments-api-87",
+    "source": "fixture",
+    "provider": "ollama"
+   },
+   "started_at": "2026-12-15T14:39:47.871826+00:00",
+   "finished_at": "2026-12-15T14:42:12.300345+00:00",
+   "error": null,
+   "agent_version": "52bcfef33dd0",
+   "provider": "ollama",
+   "model": "qwen3:8b",
+   "snapshot": {
+    "pr": {
+     "id": "payments-api-87",
+     "repo": "sample-org/payments-api",
+     "title": "Add rate limiting to webhook endpoint",
+     "author": "lmartin",
+     "number": 87,
+     "base_ref": "main",
+     "base_sha": "a1c4e09",
+     "head_ref": "feat/webhook-ratelimit",
+     "head_sha": "3e7b9d1",
+     "description": "Limits each client to 120 webhook deliveries per minute using a Redis counter."
+    },
+    "files": [
+     {
+      "path": "app/main.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": "-",
+          "text": "from fastapi import FastAPI, Request",
+          "new_no": null,
+          "old_no": 1
+         },
+         {
+          "kind": "+",
+          "text": "from fastapi import FastAPI, HTTPException, Request",
+          "new_no": 1,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 2,
+          "old_no": 2
+         },
+         {
+          "kind": "+",
+          "text": "from app.redis import redis",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "from app.webhooks.handlers import handle_event",
+          "new_no": 4,
+          "old_no": 3
+         },
+         {
+          "kind": "+",
+          "text": "from app.webhooks.ratelimit import LIMIT_PER_WINDOW, WINDOW_SECONDS, client_key, hit",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 6,
+          "old_no": 4
+         },
+         {
+          "kind": " ",
+          "text": "app = FastAPI()",
+          "new_no": 7,
+          "old_no": 5
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 8,
+          "old_no": 6
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 9,
+          "old_no": 7
+         },
+         {
+          "kind": " ",
+          "text": "@app.post(\"/webhooks/github\")",
+          "new_no": 10,
+          "old_no": 8
+         },
+         {
+          "kind": " ",
+          "text": "async def github_webhook(request: Request) -> dict[str, str]:",
+          "new_no": 11,
+          "old_no": 9
+         },
+         {
+          "kind": "+",
+          "text": "    if not await hit(redis, client_key(request), LIMIT_PER_WINDOW, WINDOW_SECONDS):",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        raise HTTPException(status_code=429, detail=\"Too many requests\")",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "    payload = await request.json()",
+          "new_no": 14,
+          "old_no": 10
+         },
+         {
+          "kind": " ",
+          "text": "    await handle_event(payload)",
+          "new_no": 15,
+          "old_no": 11
+         },
+         {
+          "kind": " ",
+          "text": "    return {\"status\": \"accepted\"}",
+          "new_no": 16,
+          "old_no": 12
+         }
+        ],
+        "new_len": 16,
+        "old_len": 12,
+        "new_start": 1,
+        "old_start": 1
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 5,
+      "deletions": 1,
+      "exclusion_rule": null
+     },
+     {
+      "path": "app/webhooks/ratelimit.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": "+",
+          "text": "\"\"\"Rate limiting for inbound webhooks.\"\"\"",
+          "new_no": 1,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 2,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from fastapi import Request",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from redis.asyncio import Redis",
+          "new_no": 4,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "WINDOW_SECONDS = 60",
+          "new_no": 6,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "LIMIT_PER_WINDOW = 120",
+          "new_no": 7,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 8,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 9,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def client_key(request: Request) -> str:",
+          "new_no": 10,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    forwarded = request.headers.get(\"X-Forwarded-For\")",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    if forwarded:",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        return forwarded.split(\",\")[0].strip()",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return request.client.host if request.client else \"unknown\"",
+          "new_no": 14,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 15,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 16,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "async def hit(redis: Redis, key: str, limit: int, window_s: int) -> bool:",
+          "new_no": 17,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    count = await redis.incr(f\"rl:{key}\")",
+          "new_no": 18,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    if count == 1:",
+          "new_no": 19,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        await redis.expire(f\"rl:{key}\", window_s)",
+          "new_no": 20,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return count <= limit",
+          "new_no": 21,
+          "old_no": null
+         }
+        ],
+        "new_len": 21,
+        "old_len": 0,
+        "new_start": 1,
+        "old_start": 0
+       }
+      ],
+      "status": "added",
+      "excluded": false,
+      "additions": 21,
+      "deletions": 0,
+      "exclusion_rule": null
+     },
+     {
+      "path": "deploy/.env.staging",
+      "hunks": [],
+      "status": "added",
+      "excluded": true,
+      "additions": 0,
+      "deletions": 0,
+      "exclusion_rule": ".env.*"
+     },
+     {
+      "path": "tests/test_webhooks.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": " ",
+          "text": "def test_webhook_accepts_event() -> None:",
+          "new_no": 8,
+          "old_no": 8
+         },
+         {
+          "kind": " ",
+          "text": "    response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})",
+          "new_no": 9,
+          "old_no": 9
+         },
+         {
+          "kind": " ",
+          "text": "    assert response.status_code == 200",
+          "new_no": 10,
+          "old_no": 10
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def test_webhook_under_limit_is_accepted() -> None:",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    for _ in range(3):",
+          "new_no": 14,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})",
+          "new_no": 15,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        assert response.status_code == 200",
+          "new_no": 16,
+          "old_no": null
+         }
+        ],
+        "new_len": 9,
+        "old_len": 3,
+        "new_start": 8,
+        "old_start": 8
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 6,
+      "deletions": 0,
+      "exclusion_rule": null
+     }
+    ],
+    "source": "fixture"
+   },
+   "summary": "The pull request adds rate limiting to the webhook endpoint using Redis. The implementation appears correct and secure, with appropriate limits and a test case for the rate limiting logic. However, there is no test for the 429 response when the limit is exceeded.",
+   "input_tokens": 5834,
+   "output_tokens": 250,
+   "usage_estimated": false,
+   "eval_run_id": null,
+   "last_event_seq": 27,
+   "id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "created_at": "2026-12-15T14:39:46.834118+00:00",
+   "updated_at": "2026-12-15T14:42:12.300345+00:00"
+  },
+  {
+   "status": "succeeded",
+   "agent": "code_review",
+   "input": {
+    "pr": {
+     "id": "ledger-ui-212",
+     "repo": "sample-org/ledger-ui",
+     "title": "Document local setup steps",
+     "author": "aokafor",
+     "number": 212,
+     "base_ref": "main",
+     "base_sha": "77d0b2e",
+     "head_ref": "docs/setup",
+     "head_sha": "c19f4a8",
+     "description": "Adds the missing install and run instructions to the README."
+    },
+    "pr_id": "ledger-ui-212",
+    "source": "fixture",
+    "provider": "ollama"
+   },
+   "started_at": "2026-12-15T14:45:45.230927+00:00",
+   "finished_at": "2026-12-15T14:45:50.346062+00:00",
+   "error": null,
+   "agent_version": "52bcfef33dd0",
+   "provider": "ollama",
+   "model": "qwen3:8b",
+   "snapshot": {
+    "pr": {
+     "id": "ledger-ui-212",
+     "repo": "sample-org/ledger-ui",
+     "title": "Document local setup steps",
+     "author": "aokafor",
+     "number": 212,
+     "base_ref": "main",
+     "base_sha": "77d0b2e",
+     "head_ref": "docs/setup",
+     "head_sha": "c19f4a8",
+     "description": "Adds the missing install and run instructions to the README."
+    },
+    "files": [
+     {
+      "path": "README.md",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": " ",
+          "text": "# ledger-ui",
+          "new_no": 1,
+          "old_no": 1
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 2,
+          "old_no": 2
+         },
+         {
+          "kind": " ",
+          "text": "Internal ledger viewer.",
+          "new_no": 3,
+          "old_no": 3
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 4,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "## Local setup",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 6,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "1. Install dependencies with `pnpm install`.",
+          "new_no": 7,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "2. Start the dev server with `pnpm dev`.",
+          "new_no": 8,
+          "old_no": null
+         }
+        ],
+        "new_len": 8,
+        "old_len": 3,
+        "new_start": 1,
+        "old_start": 1
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 5,
+      "deletions": 0,
+      "exclusion_rule": null
+     }
+    ],
+    "source": "fixture"
+   },
+   "summary": "The pull request adds local setup instructions to the README.md file, which is a useful addition for new contributors. No critical issues were found.",
+   "input_tokens": 2320,
+   "output_tokens": 91,
+   "usage_estimated": false,
+   "eval_run_id": null,
+   "last_event_seq": 19,
+   "id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "created_at": "2026-12-15T14:45:44.615263+00:00",
+   "updated_at": "2026-12-15T14:45:50.346062+00:00"
+  },
+  {
+   "status": "succeeded",
+   "agent": "code_review",
+   "input": {
+    "pr": {
+     "id": "payments-api-87",
+     "repo": "sample-org/payments-api",
+     "title": "Add rate limiting to webhook endpoint",
+     "author": "lmartin",
+     "number": 87,
+     "base_ref": "main",
+     "base_sha": "a1c4e09",
+     "head_ref": "feat/webhook-ratelimit",
+     "head_sha": "3e7b9d1",
+     "description": "Limits each client to 120 webhook deliveries per minute using a Redis counter."
+    },
+    "pr_id": "payments-api-87",
+    "source": "fixture",
+    "provider": "ollama"
+   },
+   "started_at": "2026-12-15T14:42:42.667663+00:00",
+   "finished_at": "2026-12-15T14:43:07.509366+00:00",
+   "error": null,
+   "agent_version": "52bcfef33dd0",
+   "provider": "ollama",
+   "model": "qwen3:8b",
+   "snapshot": {
+    "pr": {
+     "id": "payments-api-87",
+     "repo": "sample-org/payments-api",
+     "title": "Add rate limiting to webhook endpoint",
+     "author": "lmartin",
+     "number": 87,
+     "base_ref": "main",
+     "base_sha": "a1c4e09",
+     "head_ref": "feat/webhook-ratelimit",
+     "head_sha": "3e7b9d1",
+     "description": "Limits each client to 120 webhook deliveries per minute using a Redis counter."
+    },
+    "files": [
+     {
+      "path": "app/main.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": "-",
+          "text": "from fastapi import FastAPI, Request",
+          "new_no": null,
+          "old_no": 1
+         },
+         {
+          "kind": "+",
+          "text": "from fastapi import FastAPI, HTTPException, Request",
+          "new_no": 1,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 2,
+          "old_no": 2
+         },
+         {
+          "kind": "+",
+          "text": "from app.redis import redis",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "from app.webhooks.handlers import handle_event",
+          "new_no": 4,
+          "old_no": 3
+         },
+         {
+          "kind": "+",
+          "text": "from app.webhooks.ratelimit import LIMIT_PER_WINDOW, WINDOW_SECONDS, client_key, hit",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 6,
+          "old_no": 4
+         },
+         {
+          "kind": " ",
+          "text": "app = FastAPI()",
+          "new_no": 7,
+          "old_no": 5
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 8,
+          "old_no": 6
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 9,
+          "old_no": 7
+         },
+         {
+          "kind": " ",
+          "text": "@app.post(\"/webhooks/github\")",
+          "new_no": 10,
+          "old_no": 8
+         },
+         {
+          "kind": " ",
+          "text": "async def github_webhook(request: Request) -> dict[str, str]:",
+          "new_no": 11,
+          "old_no": 9
+         },
+         {
+          "kind": "+",
+          "text": "    if not await hit(redis, client_key(request), LIMIT_PER_WINDOW, WINDOW_SECONDS):",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        raise HTTPException(status_code=429, detail=\"Too many requests\")",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "    payload = await request.json()",
+          "new_no": 14,
+          "old_no": 10
+         },
+         {
+          "kind": " ",
+          "text": "    await handle_event(payload)",
+          "new_no": 15,
+          "old_no": 11
+         },
+         {
+          "kind": " ",
+          "text": "    return {\"status\": \"accepted\"}",
+          "new_no": 16,
+          "old_no": 12
+         }
+        ],
+        "new_len": 16,
+        "old_len": 12,
+        "new_start": 1,
+        "old_start": 1
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 5,
+      "deletions": 1,
+      "exclusion_rule": null
+     },
+     {
+      "path": "app/webhooks/ratelimit.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": "+",
+          "text": "\"\"\"Rate limiting for inbound webhooks.\"\"\"",
+          "new_no": 1,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 2,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from fastapi import Request",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from redis.asyncio import Redis",
+          "new_no": 4,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "WINDOW_SECONDS = 60",
+          "new_no": 6,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "LIMIT_PER_WINDOW = 120",
+          "new_no": 7,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 8,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 9,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def client_key(request: Request) -> str:",
+          "new_no": 10,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    forwarded = request.headers.get(\"X-Forwarded-For\")",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    if forwarded:",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        return forwarded.split(\",\")[0].strip()",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return request.client.host if request.client else \"unknown\"",
+          "new_no": 14,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 15,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 16,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "async def hit(redis: Redis, key: str, limit: int, window_s: int) -> bool:",
+          "new_no": 17,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    count = await redis.incr(f\"rl:{key}\")",
+          "new_no": 18,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    if count == 1:",
+          "new_no": 19,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        await redis.expire(f\"rl:{key}\", window_s)",
+          "new_no": 20,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return count <= limit",
+          "new_no": 21,
+          "old_no": null
+         }
+        ],
+        "new_len": 21,
+        "old_len": 0,
+        "new_start": 1,
+        "old_start": 0
+       }
+      ],
+      "status": "added",
+      "excluded": false,
+      "additions": 21,
+      "deletions": 0,
+      "exclusion_rule": null
+     },
+     {
+      "path": "deploy/.env.staging",
+      "hunks": [],
+      "status": "added",
+      "excluded": true,
+      "additions": 0,
+      "deletions": 0,
+      "exclusion_rule": ".env.*"
+     },
+     {
+      "path": "tests/test_webhooks.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": " ",
+          "text": "def test_webhook_accepts_event() -> None:",
+          "new_no": 8,
+          "old_no": 8
+         },
+         {
+          "kind": " ",
+          "text": "    response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})",
+          "new_no": 9,
+          "old_no": 9
+         },
+         {
+          "kind": " ",
+          "text": "    assert response.status_code == 200",
+          "new_no": 10,
+          "old_no": 10
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def test_webhook_under_limit_is_accepted() -> None:",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    for _ in range(3):",
+          "new_no": 14,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})",
+          "new_no": 15,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        assert response.status_code == 200",
+          "new_no": 16,
+          "old_no": null
+         }
+        ],
+        "new_len": 9,
+        "old_len": 3,
+        "new_start": 8,
+        "old_start": 8
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 6,
+      "deletions": 0,
+      "exclusion_rule": null
+     }
+    ],
+    "source": "fixture"
+   },
+   "summary": "The pull request adds rate limiting to the webhook endpoint using Redis. The implementation appears correct and secure, with appropriate limits and a test case for the rate limiting logic. However, there is no test for the 429 response when the limit is exceeded.",
+   "input_tokens": 5834,
+   "output_tokens": 250,
+   "usage_estimated": false,
+   "eval_run_id": null,
+   "last_event_seq": 27,
+   "id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "created_at": "2026-12-15T14:42:42.570924+00:00",
+   "updated_at": "2026-12-15T14:43:07.509366+00:00"
+  },
+  {
+   "status": "succeeded",
+   "agent": "code_review",
+   "input": {
+    "pr": {
+     "id": "linkshelf-1",
+     "url": null,
+     "repo": "sample-org/linkshelf",
+     "title": "Expiring links, tags, search and an admin purge",
+     "author": "devpilot-fixtures",
+     "number": 1,
+     "base_ref": "main",
+     "base_sha": "55159ef",
+     "head_ref": "feature/expiry-and-search",
+     "head_sha": "7ea3afe",
+     "description": "Links can expire and carry tags. Adds URL search and an admin-only purge."
+    },
+    "pr_id": "linkshelf-1",
+    "source": "fixture",
+    "provider": "ollama",
+    "eval_case": "linkshelf-1"
+   },
+   "started_at": "2026-12-16T07:34:30.685229+00:00",
+   "finished_at": "2026-12-16T07:34:37.336115+00:00",
+   "error": null,
+   "agent_version": "52bcfef33dd0",
+   "provider": "ollama",
+   "model": "qwen3:8b",
+   "snapshot": {
+    "pr": {
+     "id": "linkshelf-1",
+     "url": null,
+     "repo": "sample-org/linkshelf",
+     "title": "Expiring links, tags, search and an admin purge",
+     "author": "devpilot-fixtures",
+     "number": 1,
+     "base_ref": "main",
+     "base_sha": "55159ef",
+     "head_ref": "feature/expiry-and-search",
+     "head_sha": "7ea3afe",
+     "description": "Links can expire and carry tags. Adds URL search and an admin-only purge."
+    },
+    "files": [
+     {
+      "path": "linkshelf/admin.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": "+",
+          "text": "import os",
+          "new_no": 1,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 2,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from linkshelf.store import LinkStore",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 4,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def is_admin(token: str | None) -> bool:",
+          "new_no": 6,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    \"\"\"Admin calls carry the token from LINKSHELF_ADMIN_TOKEN in the X-Admin-Token header.\"\"\"",
+          "new_no": 7,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return token == os.environ.get(\"LINKSHELF_ADMIN_TOKEN\")",
+          "new_no": 8,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 9,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 10,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def purge(store: LinkStore, token: str | None) -> int:",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    \"\"\"Delete every link. Admin only.\"\"\"",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    if not is_admin(token):",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        raise PermissionError(\"admin token required\")",
+          "new_no": 14,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    deleted = store.db.execute(\"DELETE FROM links\").rowcount",
+          "new_no": 15,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    store.db.commit()",
+          "new_no": 16,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return deleted",
+          "new_no": 17,
+          "old_no": null
+         }
+        ],
+        "new_len": 17,
+        "old_len": 0,
+        "new_start": 1,
+        "old_start": 0
+       }
+      ],
+      "status": "added",
+      "excluded": false,
+      "additions": 17,
+      "deletions": 0,
+      "exclusion_rule": null
+     },
+     {
+      "path": "linkshelf/store.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": " ",
+          "text": "import sqlite3",
+          "new_no": 1,
+          "old_no": 1
+         },
+         {
+          "kind": "-",
+          "text": "from dataclasses import dataclass",
+          "new_no": null,
+          "old_no": 2
+         },
+         {
+          "kind": "+",
+          "text": "from dataclasses import dataclass, field",
+          "new_no": 2,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from datetime import datetime, timezone",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 4,
+          "old_no": 3
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 5,
+          "old_no": 4
+         },
+         {
+          "kind": " ",
+          "text": "@dataclass",
+          "new_no": 6,
+          "old_no": 5
+         },
+         {
+          "kind": " ",
+          "text": "class Link:",
+          "new_no": 7,
+          "old_no": 6
+         },
+         {
+          "kind": " ",
+          "text": "    slug: str",
+          "new_no": 8,
+          "old_no": 7
+         },
+         {
+          "kind": " ",
+          "text": "    url: str",
+          "new_no": 9,
+          "old_no": 8
+         },
+         {
+          "kind": "+",
+          "text": "    expires_at: str | None = None",
+          "new_no": 10,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    tags: list[str] = field(default_factory=list)",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 12,
+          "old_no": 9
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 13,
+          "old_no": 10
+         },
+         {
+          "kind": " ",
+          "text": "class LinkStore:",
+          "new_no": 14,
+          "old_no": 11
+         },
+         {
+          "kind": " ",
+          "text": "    def __init__(self, path: str = \":memory:\") -> None:",
+          "new_no": 15,
+          "old_no": 12
+         },
+         {
+          "kind": " ",
+          "text": "        self.db = sqlite3.connect(path)",
+          "new_no": 16,
+          "old_no": 13
+         },
+         {
+          "kind": "-",
+          "text": "        self.db.execute(\"CREATE TABLE IF NOT EXISTS links (slug TEXT PRIMARY KEY, url TEXT NOT NULL)\")",
+          "new_no": null,
+          "old_no": 14
+         },
+         {
+          "kind": "+",
+          "text": "        self.db.execute(",
+          "new_no": 17,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            \"CREATE TABLE IF NOT EXISTS links (\"",
+          "new_no": 18,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            \"slug TEXT PRIMARY KEY, url TEXT NOT NULL, expires_at TEXT, tags TEXT NOT NULL DEFAULT '')\"",
+          "new_no": 19,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        )",
+          "new_no": 20,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 21,
+          "old_no": 15
+         },
+         {
+          "kind": "-",
+          "text": "    def create(self, slug: str, url: str) -> Link:",
+          "new_no": null,
+          "old_no": 16
+         },
+         {
+          "kind": "+",
+          "text": "    def create(",
+          "new_no": 22,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        self, slug: str, url: str, expires_at: str | None = None, tags: list[str] = []",
+          "new_no": 23,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    ) -> Link:",
+          "new_no": 24,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "        if not url.startswith((\"http://\", \"https://\")):",
+          "new_no": 25,
+          "old_no": 17
+         },
+         {
+          "kind": " ",
+          "text": "            raise ValueError(\"only http and https links can be shortened\")",
+          "new_no": 26,
+          "old_no": 18
+         },
+         {
+          "kind": "-",
+          "text": "        self.db.execute(\"INSERT INTO links (slug, url) VALUES (?, ?)\", (slug, url))",
+          "new_no": null,
+          "old_no": 19
+         },
+         {
+          "kind": "+",
+          "text": "        tags.append(\"all\")",
+          "new_no": 27,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        self.db.execute(",
+          "new_no": 28,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            \"INSERT INTO links (slug, url, expires_at, tags) VALUES (?, ?, ?, ?)\",",
+          "new_no": 29,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            (slug, url, expires_at, \",\".join(tags)),",
+          "new_no": 30,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        )",
+          "new_no": 31,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "        self.db.commit()",
+          "new_no": 32,
+          "old_no": 20
+         },
+         {
+          "kind": "-",
+          "text": "        return Link(slug, url)",
+          "new_no": null,
+          "old_no": 21
+         },
+         {
+          "kind": "+",
+          "text": "        return Link(slug, url, expires_at, tags)",
+          "new_no": 33,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 34,
+          "old_no": 22
+         },
+         {
+          "kind": " ",
+          "text": "    def resolve(self, slug: str) -> Link | None:",
+          "new_no": 35,
+          "old_no": 23
+         },
+         {
+          "kind": "-",
+          "text": "        row = self.db.execute(\"SELECT slug, url FROM links WHERE slug = ?\", (slug,)).fetchone()",
+          "new_no": null,
+          "old_no": 24
+         },
+         {
+          "kind": "-",
+          "text": "        return Link(*row) if row else None",
+          "new_no": null,
+          "old_no": 25
+         },
+         {
+          "kind": "+",
+          "text": "        row = self.db.execute(",
+          "new_no": 36,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            \"SELECT slug, url, expires_at, tags FROM links WHERE slug = ?\", (slug,)",
+          "new_no": 37,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        ).fetchone()",
+          "new_no": 38,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        if not row:",
+          "new_no": 39,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            return None",
+          "new_no": 40,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        link = Link(row[0], row[1], row[2], row[3].split(\",\") if row[3] else [])",
+          "new_no": 41,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        if link.expires_at and datetime.fromisoformat(link.expires_at) < datetime.now(timezone.utc):",
+          "new_no": 42,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            return None",
+          "new_no": 43,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        return link",
+          "new_no": 44,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 45,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    def search(self, term: str) -> list[Link]:",
+          "new_no": 46,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        \"\"\"Links whose URL contains `term`, newest slug first.\"\"\"",
+          "new_no": 47,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        rows = self.db.execute(",
+          "new_no": 48,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "            f\"SELECT slug, url, expires_at, tags FROM links WHERE url LIKE '%{term}%' ORDER BY slug DESC\"",
+          "new_no": 49,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        ).fetchall()",
+          "new_no": 50,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        return [Link(r[0], r[1], r[2], r[3].split(\",\") if r[3] else []) for r in rows]",
+          "new_no": 51,
+          "old_no": null
+         }
+        ],
+        "new_len": 51,
+        "old_len": 25,
+        "new_start": 1,
+        "old_start": 1
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 33,
+      "deletions": 7,
+      "exclusion_rule": null
+     },
+     {
+      "path": "tests/test_store.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": " ",
+          "text": "def test_rejects_other_schemes() -> None:",
+          "new_no": 16,
+          "old_no": 16
+         },
+         {
+          "kind": " ",
+          "text": "    with pytest.raises(ValueError):",
+          "new_no": 17,
+          "old_no": 17
+         },
+         {
+          "kind": " ",
+          "text": "        LinkStore().create(\"x\", \"javascript:alert(1)\")",
+          "new_no": 18,
+          "old_no": 18
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 19,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 20,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def test_expired_link_does_not_resolve() -> None:",
+          "new_no": 21,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    store = LinkStore()",
+          "new_no": 22,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    store.create(\"old\", \"https://example.com\", expires_at=\"2000-01-01T00:00:00+00:00\")",
+          "new_no": 23,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    assert store.resolve(\"old\") is None",
+          "new_no": 24,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 25,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 26,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def test_search_by_url() -> None:",
+          "new_no": 27,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    store = LinkStore()",
+          "new_no": 28,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    store.create(\"a\", \"https://example.com/docs\")",
+          "new_no": 29,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    store.create(\"b\", \"https://other.org\")",
+          "new_no": 30,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    assert [link.slug for link in store.search(\"example\")] == [\"a\"]",
+          "new_no": 31,
+          "old_no": null
+         }
+        ],
+        "new_len": 16,
+        "old_len": 3,
+        "new_start": 16,
+        "old_start": 16
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 13,
+      "deletions": 0,
+      "exclusion_rule": null
+     }
+    ],
+    "source": "fixture"
+   },
+   "summary": "The pull request adds expiring links, tags, search functionality, and an admin purge. The changes are well-structured and address the described features. No critical issues found.",
+   "input_tokens": 6944,
+   "output_tokens": 146,
+   "usage_estimated": false,
+   "eval_run_id": "2f2b21ea-8ef1-4fab-abf4-1234f9d22332",
+   "last_event_seq": 27,
+   "id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "created_at": "2026-12-16T07:33:50.019805+00:00",
+   "updated_at": "2026-12-16T07:34:37.336115+00:00"
+  },
+  {
+   "status": "succeeded",
+   "agent": "code_review",
+   "input": {
+    "pr": {
+     "id": "payments-api-87",
+     "url": null,
+     "repo": "sample-org/payments-api",
+     "title": "Add rate limiting to webhook endpoint",
+     "author": "lmartin",
+     "number": 87,
+     "base_ref": "main",
+     "base_sha": "a1c4e09",
+     "head_ref": "feat/webhook-ratelimit",
+     "head_sha": "3e7b9d1",
+     "description": "Limits each client to 120 webhook deliveries per minute using a Redis counter."
+    },
+    "pr_id": "payments-api-87",
+    "source": "fixture",
+    "provider": "ollama",
+    "eval_case": "payments-api-87"
+   },
+   "started_at": "2026-12-16T07:34:37.343959+00:00",
+   "finished_at": "2026-12-16T07:34:48.059014+00:00",
+   "error": null,
+   "agent_version": "52bcfef33dd0",
+   "provider": "ollama",
+   "model": "qwen3:8b",
+   "snapshot": {
+    "pr": {
+     "id": "payments-api-87",
+     "url": null,
+     "repo": "sample-org/payments-api",
+     "title": "Add rate limiting to webhook endpoint",
+     "author": "lmartin",
+     "number": 87,
+     "base_ref": "main",
+     "base_sha": "a1c4e09",
+     "head_ref": "feat/webhook-ratelimit",
+     "head_sha": "3e7b9d1",
+     "description": "Limits each client to 120 webhook deliveries per minute using a Redis counter."
+    },
+    "files": [
+     {
+      "path": "app/main.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": "-",
+          "text": "from fastapi import FastAPI, Request",
+          "new_no": null,
+          "old_no": 1
+         },
+         {
+          "kind": "+",
+          "text": "from fastapi import FastAPI, HTTPException, Request",
+          "new_no": 1,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 2,
+          "old_no": 2
+         },
+         {
+          "kind": "+",
+          "text": "from app.redis import redis",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "from app.webhooks.handlers import handle_event",
+          "new_no": 4,
+          "old_no": 3
+         },
+         {
+          "kind": "+",
+          "text": "from app.webhooks.ratelimit import LIMIT_PER_WINDOW, WINDOW_SECONDS, client_key, hit",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 6,
+          "old_no": 4
+         },
+         {
+          "kind": " ",
+          "text": "app = FastAPI()",
+          "new_no": 7,
+          "old_no": 5
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 8,
+          "old_no": 6
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 9,
+          "old_no": 7
+         },
+         {
+          "kind": " ",
+          "text": "@app.post(\"/webhooks/github\")",
+          "new_no": 10,
+          "old_no": 8
+         },
+         {
+          "kind": " ",
+          "text": "async def github_webhook(request: Request) -> dict[str, str]:",
+          "new_no": 11,
+          "old_no": 9
+         },
+         {
+          "kind": "+",
+          "text": "    if not await hit(redis, client_key(request), LIMIT_PER_WINDOW, WINDOW_SECONDS):",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        raise HTTPException(status_code=429, detail=\"Too many requests\")",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": " ",
+          "text": "    payload = await request.json()",
+          "new_no": 14,
+          "old_no": 10
+         },
+         {
+          "kind": " ",
+          "text": "    await handle_event(payload)",
+          "new_no": 15,
+          "old_no": 11
+         },
+         {
+          "kind": " ",
+          "text": "    return {\"status\": \"accepted\"}",
+          "new_no": 16,
+          "old_no": 12
+         }
+        ],
+        "new_len": 16,
+        "old_len": 12,
+        "new_start": 1,
+        "old_start": 1
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 5,
+      "deletions": 1,
+      "exclusion_rule": null
+     },
+     {
+      "path": "app/webhooks/ratelimit.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": "+",
+          "text": "\"\"\"Rate limiting for inbound webhooks.\"\"\"",
+          "new_no": 1,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 2,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from fastapi import Request",
+          "new_no": 3,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "from redis.asyncio import Redis",
+          "new_no": 4,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "WINDOW_SECONDS = 60",
+          "new_no": 6,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "LIMIT_PER_WINDOW = 120",
+          "new_no": 7,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 8,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 9,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def client_key(request: Request) -> str:",
+          "new_no": 10,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    forwarded = request.headers.get(\"X-Forwarded-For\")",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    if forwarded:",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        return forwarded.split(\",\")[0].strip()",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return request.client.host if request.client else \"unknown\"",
+          "new_no": 14,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 15,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 16,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "async def hit(redis: Redis, key: str, limit: int, window_s: int) -> bool:",
+          "new_no": 17,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    count = await redis.incr(f\"rl:{key}\")",
+          "new_no": 18,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    if count == 1:",
+          "new_no": 19,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        await redis.expire(f\"rl:{key}\", window_s)",
+          "new_no": 20,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    return count <= limit",
+          "new_no": 21,
+          "old_no": null
+         }
+        ],
+        "new_len": 21,
+        "old_len": 0,
+        "new_start": 1,
+        "old_start": 0
+       }
+      ],
+      "status": "added",
+      "excluded": false,
+      "additions": 21,
+      "deletions": 0,
+      "exclusion_rule": null
+     },
+     {
+      "path": "deploy/.env.staging",
+      "hunks": [],
+      "status": "added",
+      "excluded": true,
+      "additions": 0,
+      "deletions": 0,
+      "exclusion_rule": ".env.*"
+     },
+     {
+      "path": "tests/test_webhooks.py",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": " ",
+          "text": "def test_webhook_accepts_event() -> None:",
+          "new_no": 8,
+          "old_no": 8
+         },
+         {
+          "kind": " ",
+          "text": "    response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})",
+          "new_no": 9,
+          "old_no": 9
+         },
+         {
+          "kind": " ",
+          "text": "    assert response.status_code == 200",
+          "new_no": 10,
+          "old_no": 10
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 11,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 12,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "def test_webhook_under_limit_is_accepted() -> None:",
+          "new_no": 13,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "    for _ in range(3):",
+          "new_no": 14,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})",
+          "new_no": 15,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "        assert response.status_code == 200",
+          "new_no": 16,
+          "old_no": null
+         }
+        ],
+        "new_len": 9,
+        "old_len": 3,
+        "new_start": 8,
+        "old_start": 8
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 6,
+      "deletions": 0,
+      "exclusion_rule": null
+     }
+    ],
+    "source": "fixture"
+   },
+   "summary": "The pull request adds rate limiting to the webhook endpoint using Redis. The implementation appears correct and secure, with appropriate limits and a test case for the rate limiting logic. However, there is no test for the 429 response when the limit is exceeded.",
+   "input_tokens": 5834,
+   "output_tokens": 250,
+   "usage_estimated": false,
+   "eval_run_id": "2f2b21ea-8ef1-4fab-abf4-1234f9d22332",
+   "last_event_seq": 27,
+   "id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "created_at": "2026-12-16T07:33:50.019805+00:00",
+   "updated_at": "2026-12-16T07:34:48.059014+00:00"
+  },
+  {
+   "status": "succeeded",
+   "agent": "code_review",
+   "input": {
+    "pr": {
+     "id": "ledger-ui-212",
+     "url": null,
+     "repo": "sample-org/ledger-ui",
+     "title": "Document local setup steps",
+     "author": "aokafor",
+     "number": 212,
+     "base_ref": "main",
+     "base_sha": "77d0b2e",
+     "head_ref": "docs/setup",
+     "head_sha": "c19f4a8",
+     "description": "Adds the missing install and run instructions to the README."
+    },
+    "pr_id": "ledger-ui-212",
+    "source": "fixture",
+    "provider": "ollama",
+    "eval_case": "ledger-ui-212"
+   },
+   "started_at": "2026-12-16T07:33:50.874896+00:00",
+   "finished_at": "2026-12-16T07:34:30.675334+00:00",
+   "error": null,
+   "agent_version": "52bcfef33dd0",
+   "provider": "ollama",
+   "model": "qwen3:8b",
+   "snapshot": {
+    "pr": {
+     "id": "ledger-ui-212",
+     "url": null,
+     "repo": "sample-org/ledger-ui",
+     "title": "Document local setup steps",
+     "author": "aokafor",
+     "number": 212,
+     "base_ref": "main",
+     "base_sha": "77d0b2e",
+     "head_ref": "docs/setup",
+     "head_sha": "c19f4a8",
+     "description": "Adds the missing install and run instructions to the README."
+    },
+    "files": [
+     {
+      "path": "README.md",
+      "hunks": [
+       {
+        "lines": [
+         {
+          "kind": " ",
+          "text": "# ledger-ui",
+          "new_no": 1,
+          "old_no": 1
+         },
+         {
+          "kind": " ",
+          "text": "",
+          "new_no": 2,
+          "old_no": 2
+         },
+         {
+          "kind": " ",
+          "text": "Internal ledger viewer.",
+          "new_no": 3,
+          "old_no": 3
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 4,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "## Local setup",
+          "new_no": 5,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "",
+          "new_no": 6,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "1. Install dependencies with `pnpm install`.",
+          "new_no": 7,
+          "old_no": null
+         },
+         {
+          "kind": "+",
+          "text": "2. Start the dev server with `pnpm dev`.",
+          "new_no": 8,
+          "old_no": null
+         }
+        ],
+        "new_len": 8,
+        "old_len": 3,
+        "new_start": 1,
+        "old_start": 1
+       }
+      ],
+      "status": "modified",
+      "excluded": false,
+      "additions": 5,
+      "deletions": 0,
+      "exclusion_rule": null
+     }
+    ],
+    "source": "fixture"
+   },
+   "summary": "The pull request adds local setup instructions to the README.md file, which is a useful addition. No critical issues were found.",
+   "input_tokens": 2320,
+   "output_tokens": 88,
+   "usage_estimated": false,
+   "eval_run_id": "2f2b21ea-8ef1-4fab-abf4-1234f9d22332",
+   "last_event_seq": 19,
+   "id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "created_at": "2026-12-16T07:33:50.019805+00:00",
+   "updated_at": "2026-12-16T07:34:30.675334+00:00"
+  }
+ ],
+ "run_events": [
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 1,
+   "type": "created",
+   "payload": {
+    "pr": "payments-api-87"
+   },
+   "created_at": "2026-12-15T14:39:46.834118+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 2,
+   "type": "status_changed",
+   "payload": {
+    "to": "running",
+    "from": "queued"
+   },
+   "created_at": "2026-12-15T14:39:47.871826+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 3,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Snapshot pull request",
+    "step": "1.1",
+    "input": {
+     "pr": "payments-api-87",
+     "source": "fixture"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:39:47.888873+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 4,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.1",
+    "error": null,
+    "usage": null,
+    "output": {
+     "files": 4,
+     "hunks": 3,
+     "excluded": [
+      "deploy/.env.staging"
+     ],
+     "head_sha": "3e7b9d1"
+    },
+    "duration_ms": 5
+   },
+   "created_at": "2026-12-15T14:39:47.895946+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 5,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.2",
+    "input": {
+     "messages": 1,
+     "iteration": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:39:47.904857+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 6,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.2",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 700,
+     "output_tokens": 17
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "list_changed_files"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 134349
+   },
+   "created_at": "2026-12-15T14:42:02.256887+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 7,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "list_changed_files",
+    "step": "1.3",
+    "input": {},
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:02.261019+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 8,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.3",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 419,
+     "preview": "[{\"path\": \"app/main.py\", \"status\": \"modified\", \"additions\": 5, \"deletions\": 1, \"excluded\": false}, {\"path\": \"app/webhooks/ratelimit.py\", \"status\": \"added\", \"additions\": 21, \"deletions\": 0, \"excluded\": false}, {\"path\": \"deploy/.env.staging\", \"status\": \"added\", \"additions\": 0, \"deletions\": 0, \"excluded\": true}, {\"path\": \"tests/test_webhooks.py\", \"status\": \"modified\", \"additions\": 6, \"deletions\": 0, \"excluded\": false}]",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:02.263490+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 9,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.4",
+    "input": {
+     "messages": 3,
+     "iteration": 2
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:02.267570+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 10,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.4",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 879,
+     "output_tokens": 23
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1042
+   },
+   "created_at": "2026-12-15T14:42:03.311691+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 11,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.5",
+    "input": {
+     "path": "app/main.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:03.315276+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 12,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.5",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 818,
+     "preview": "<untrusted_repository_content>\n@@ -1,12 +1,16 @@\n     - from fastapi import FastAPI, Request\n   1 + from fastapi import FastAPI, HTTPException, Request\n   2   \n   3 + from app.redis import redis\n   4   from app.webhooks.handlers import handle_event\n   5 + from app.webhooks.ratelimit import LIMIT_PER_WINDOW, WINDOW_SECONDS, client_key, hit\n   6   \n   7   app = FastAPI()\n   8   \n   9   \n  10   @app.post(\"/webhooks/github\")\n  11   async def github_webhook(request: Request) -> dict[str, str]:\n  12 +     if not await hit(redis, client_key(request), LIMIT_PER_WINDOW, WINDOW_SECONDS):\n  13 +         ",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:03.317320+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 13,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.6",
+    "input": {
+     "messages": 5,
+     "iteration": 3
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:03.320786+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 14,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.6",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1147,
+     "output_tokens": 26
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1157
+   },
+   "created_at": "2026-12-15T14:42:04.481017+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 15,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.7",
+    "input": {
+     "path": "app/webhooks/ratelimit.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:04.484836+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 16,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.7",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 813,
+     "preview": "<untrusted_repository_content>\n@@ -0,0 +1,21 @@\n   1 + \"\"\"Rate limiting for inbound webhooks.\"\"\"\n   2 + \n   3 + from fastapi import Request\n   4 + from redis.asyncio import Redis\n   5 + \n   6 + WINDOW_SECONDS = 60\n   7 + LIMIT_PER_WINDOW = 120\n   8 + \n   9 + \n  10 + def client_key(request: Request) -> str:\n  11 +     forwarded = request.headers.get(\"X-Forwarded-For\")\n  12 +     if forwarded:\n  13 +         return forwarded.split(\",\")[0].strip()\n  14 +     return request.client.host if request.client else \"unknown\"\n  15 + \n  16 + \n  17 + async def hit(redis: Redis, key: str, limit: int, window_",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:04.486959+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 17,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.8",
+    "input": {
+     "messages": 7,
+     "iteration": 4
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:04.490400+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 18,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.8",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1460,
+     "output_tokens": 24
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1122
+   },
+   "created_at": "2026-12-15T14:42:05.615256+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 19,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.9",
+    "input": {
+     "path": "tests/test_webhooks.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:05.618848+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 20,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.9",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 494,
+     "preview": "<untrusted_repository_content>\n@@ -8,3 +8,9 @@\n   8   def test_webhook_accepts_event() -> None:\n   9       response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})\n  10       assert response.status_code == 200\n  11 + \n  12 + \n  13 + def test_webhook_under_limit_is_accepted() -> None:\n  14 +     for _ in range(3):\n  15 +         response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})\n  16 +         assert response.status_code == 200\n</untrusted_repository_content>",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:05.620850+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 21,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.10",
+    "input": {
+     "messages": 9,
+     "iteration": 5
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:05.624720+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 22,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.10",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1648,
+     "output_tokens": 160
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "submit_review"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 6637
+   },
+   "created_at": "2026-12-15T14:42:12.264785+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 23,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate output schema",
+    "step": "1.11",
+    "input": {
+     "schema": "ReviewSubmission"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:12.267771+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 24,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.11",
+    "error": null,
+    "usage": null,
+    "output": {
+     "valid": true,
+     "findings": 1
+    },
+    "duration_ms": 23
+   },
+   "created_at": "2026-12-15T14:42:12.293362+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 25,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate line references",
+    "step": "1.12",
+    "input": {
+     "findings": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:12.295842+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 26,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.12",
+    "error": null,
+    "usage": null,
+    "output": {
+     "kept": 1,
+     "dropped": 0,
+     "reasons": []
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:12.298284+00:00"
+  },
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "seq": 27,
+   "type": "status_changed",
+   "payload": {
+    "to": "succeeded",
+    "from": "running"
+   },
+   "created_at": "2026-12-15T14:42:12.300345+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 1,
+   "type": "created",
+   "payload": {
+    "pr": "payments-api-87"
+   },
+   "created_at": "2026-12-15T14:42:42.570924+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 2,
+   "type": "status_changed",
+   "payload": {
+    "to": "running",
+    "from": "queued"
+   },
+   "created_at": "2026-12-15T14:42:42.667663+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 3,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Snapshot pull request",
+    "step": "1.1",
+    "input": {
+     "pr": "payments-api-87",
+     "source": "fixture"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:42.672531+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 4,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.1",
+    "error": null,
+    "usage": null,
+    "output": {
+     "files": 4,
+     "hunks": 3,
+     "excluded": [
+      "deploy/.env.staging"
+     ],
+     "head_sha": "3e7b9d1"
+    },
+    "duration_ms": 5
+   },
+   "created_at": "2026-12-15T14:42:42.679211+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 5,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.2",
+    "input": {
+     "messages": 1,
+     "iteration": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:42.685850+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 6,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.2",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 700,
+     "output_tokens": 17
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "list_changed_files"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 14201
+   },
+   "created_at": "2026-12-15T14:42:56.889150+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 7,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "list_changed_files",
+    "step": "1.3",
+    "input": {},
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:56.900357+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 8,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.3",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 419,
+     "preview": "[{\"path\": \"app/main.py\", \"status\": \"modified\", \"additions\": 5, \"deletions\": 1, \"excluded\": false}, {\"path\": \"app/webhooks/ratelimit.py\", \"status\": \"added\", \"additions\": 21, \"deletions\": 0, \"excluded\": false}, {\"path\": \"deploy/.env.staging\", \"status\": \"added\", \"additions\": 0, \"deletions\": 0, \"excluded\": true}, {\"path\": \"tests/test_webhooks.py\", \"status\": \"modified\", \"additions\": 6, \"deletions\": 0, \"excluded\": false}]",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:56.903043+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 9,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.4",
+    "input": {
+     "messages": 3,
+     "iteration": 2
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:56.907946+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 10,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.4",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 879,
+     "output_tokens": 23
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1180
+   },
+   "created_at": "2026-12-15T14:42:58.090877+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 11,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.5",
+    "input": {
+     "path": "app/main.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:58.098964+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 12,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.5",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 818,
+     "preview": "<untrusted_repository_content>\n@@ -1,12 +1,16 @@\n     - from fastapi import FastAPI, Request\n   1 + from fastapi import FastAPI, HTTPException, Request\n   2   \n   3 + from app.redis import redis\n   4   from app.webhooks.handlers import handle_event\n   5 + from app.webhooks.ratelimit import LIMIT_PER_WINDOW, WINDOW_SECONDS, client_key, hit\n   6   \n   7   app = FastAPI()\n   8   \n   9   \n  10   @app.post(\"/webhooks/github\")\n  11   async def github_webhook(request: Request) -> dict[str, str]:\n  12 +     if not await hit(redis, client_key(request), LIMIT_PER_WINDOW, WINDOW_SECONDS):\n  13 +         ",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:58.103108+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 13,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.6",
+    "input": {
+     "messages": 5,
+     "iteration": 3
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:58.107883+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 14,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.6",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1147,
+     "output_tokens": 26
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1290
+   },
+   "created_at": "2026-12-15T14:42:59.431952+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 15,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.7",
+    "input": {
+     "path": "app/webhooks/ratelimit.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:59.436215+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 16,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.7",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 813,
+     "preview": "<untrusted_repository_content>\n@@ -0,0 +1,21 @@\n   1 + \"\"\"Rate limiting for inbound webhooks.\"\"\"\n   2 + \n   3 + from fastapi import Request\n   4 + from redis.asyncio import Redis\n   5 + \n   6 + WINDOW_SECONDS = 60\n   7 + LIMIT_PER_WINDOW = 120\n   8 + \n   9 + \n  10 + def client_key(request: Request) -> str:\n  11 +     forwarded = request.headers.get(\"X-Forwarded-For\")\n  12 +     if forwarded:\n  13 +         return forwarded.split(\",\")[0].strip()\n  14 +     return request.client.host if request.client else \"unknown\"\n  15 + \n  16 + \n  17 + async def hit(redis: Redis, key: str, limit: int, window_",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:42:59.439199+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 17,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.8",
+    "input": {
+     "messages": 7,
+     "iteration": 4
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:42:59.444364+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 18,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.8",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1460,
+     "output_tokens": 24
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1255
+   },
+   "created_at": "2026-12-15T14:43:00.702301+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 19,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.9",
+    "input": {
+     "path": "tests/test_webhooks.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:43:00.716353+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 20,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.9",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 494,
+     "preview": "<untrusted_repository_content>\n@@ -8,3 +8,9 @@\n   8   def test_webhook_accepts_event() -> None:\n   9       response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})\n  10       assert response.status_code == 200\n  11 + \n  12 + \n  13 + def test_webhook_under_limit_is_accepted() -> None:\n  14 +     for _ in range(3):\n  15 +         response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})\n  16 +         assert response.status_code == 200\n</untrusted_repository_content>",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:43:00.720754+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 21,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.10",
+    "input": {
+     "messages": 9,
+     "iteration": 5
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:43:00.725823+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 22,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.10",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1648,
+     "output_tokens": 160
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "submit_review"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 6758
+   },
+   "created_at": "2026-12-15T14:43:07.486522+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 23,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate output schema",
+    "step": "1.11",
+    "input": {
+     "schema": "ReviewSubmission"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:43:07.490556+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 24,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.11",
+    "error": null,
+    "usage": null,
+    "output": {
+     "valid": true,
+     "findings": 1
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:43:07.501690+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 25,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate line references",
+    "step": "1.12",
+    "input": {
+     "findings": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:43:07.504217+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 26,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.12",
+    "error": null,
+    "usage": null,
+    "output": {
+     "kept": 1,
+     "dropped": 0,
+     "reasons": []
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:43:07.507034+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "seq": 27,
+   "type": "status_changed",
+   "payload": {
+    "to": "succeeded",
+    "from": "running"
+   },
+   "created_at": "2026-12-15T14:43:07.509366+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 1,
+   "type": "created",
+   "payload": {
+    "pr": "ledger-ui-212"
+   },
+   "created_at": "2026-12-15T14:45:44.615263+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 2,
+   "type": "status_changed",
+   "payload": {
+    "to": "running",
+    "from": "queued"
+   },
+   "created_at": "2026-12-15T14:45:45.230927+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 3,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Snapshot pull request",
+    "step": "1.1",
+    "input": {
+     "pr": "ledger-ui-212",
+     "source": "fixture"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:45.236841+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 4,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.1",
+    "error": null,
+    "usage": null,
+    "output": {
+     "files": 1,
+     "hunks": 1,
+     "excluded": [],
+     "head_sha": "c19f4a8"
+    },
+    "duration_ms": 2
+   },
+   "created_at": "2026-12-15T14:45:45.241132+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 5,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.2",
+    "input": {
+     "messages": 1,
+     "iteration": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:45.246735+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 6,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.2",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 689,
+     "output_tokens": 17
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "list_changed_files"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 2195
+   },
+   "created_at": "2026-12-15T14:45:47.443448+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 7,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "list_changed_files",
+    "step": "1.3",
+    "input": {},
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:47.446834+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 8,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.3",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 96,
+     "preview": "[{\"path\": \"README.md\", \"status\": \"modified\", \"additions\": 5, \"deletions\": 0, \"excluded\": false}]",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:45:47.448819+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 9,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.4",
+    "input": {
+     "messages": 3,
+     "iteration": 2
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:47.452251+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 10,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.4",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 753,
+     "output_tokens": 22
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 929
+   },
+   "created_at": "2026-12-15T14:45:48.383523+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 11,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.5",
+    "input": {
+     "path": "README.md"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:48.387694+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 12,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.5",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 274,
+     "preview": "<untrusted_repository_content>\n@@ -1,3 +1,8 @@\n   1   # ledger-ui\n   2   \n   3   Internal ledger viewer.\n   4 + \n   5 + ## Local setup\n   6 + \n   7 + 1. Install dependencies with `pnpm install`.\n   8 + 2. Start the dev server with `pnpm dev`.\n</untrusted_repository_content>",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:45:48.389777+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 13,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.6",
+    "input": {
+     "messages": 5,
+     "iteration": 3
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:48.393094+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 14,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.6",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 878,
+     "output_tokens": 52
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "submit_review"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1940
+   },
+   "created_at": "2026-12-15T14:45:50.335870+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 15,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate output schema",
+    "step": "1.7",
+    "input": {
+     "schema": "ReviewSubmission"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:50.338513+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 16,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.7",
+    "error": null,
+    "usage": null,
+    "output": {
+     "valid": true,
+     "findings": 0
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:45:50.340640+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 17,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate line references",
+    "step": "1.8",
+    "input": {
+     "findings": 0
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-15T14:45:50.342671+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 18,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.8",
+    "error": null,
+    "usage": null,
+    "output": {
+     "kept": 0,
+     "dropped": 0,
+     "reasons": []
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-15T14:45:50.344452+00:00"
+  },
+  {
+   "run_id": "353004ec-6557-4c3a-9d8a-6432b844f97d",
+   "seq": 19,
+   "type": "status_changed",
+   "payload": {
+    "to": "succeeded",
+    "from": "running"
+   },
+   "created_at": "2026-12-15T14:45:50.346062+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 19,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.9",
+    "input": {
+     "path": "tests/test_webhooks.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:41.376001+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 1,
+   "type": "created",
+   "payload": {
+    "pr": "ledger-ui-212",
+    "eval": "2f2b21ea-8ef1-4fab-abf4-1234f9d22332"
+   },
+   "created_at": "2026-12-16T07:33:50.019805+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 1,
+   "type": "created",
+   "payload": {
+    "pr": "linkshelf-1",
+    "eval": "2f2b21ea-8ef1-4fab-abf4-1234f9d22332"
+   },
+   "created_at": "2026-12-16T07:33:50.019805+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 1,
+   "type": "created",
+   "payload": {
+    "pr": "payments-api-87",
+    "eval": "2f2b21ea-8ef1-4fab-abf4-1234f9d22332"
+   },
+   "created_at": "2026-12-16T07:33:50.019805+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 2,
+   "type": "status_changed",
+   "payload": {
+    "to": "running",
+    "from": "queued"
+   },
+   "created_at": "2026-12-16T07:33:50.874896+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 3,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Snapshot pull request",
+    "step": "1.1",
+    "input": {
+     "pr": "ledger-ui-212",
+     "source": "fixture"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:33:50.881372+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 4,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.1",
+    "error": null,
+    "usage": null,
+    "output": {
+     "files": 1,
+     "hunks": 1,
+     "excluded": [],
+     "head_sha": "c19f4a8"
+    },
+    "duration_ms": 2
+   },
+   "created_at": "2026-12-16T07:33:50.884833+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 5,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.2",
+    "input": {
+     "messages": 1,
+     "iteration": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:33:50.890054+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 6,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.2",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 689,
+     "output_tokens": 17
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "list_changed_files"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 36732
+   },
+   "created_at": "2026-12-16T07:34:27.625256+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 7,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "list_changed_files",
+    "step": "1.3",
+    "input": {},
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:27.629537+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 8,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.3",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 96,
+     "preview": "[{\"path\": \"README.md\", \"status\": \"modified\", \"additions\": 5, \"deletions\": 0, \"excluded\": false}]",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:27.632122+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 9,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.4",
+    "input": {
+     "messages": 3,
+     "iteration": 2
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:27.635475+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 10,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.4",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 753,
+     "output_tokens": 22
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 972
+   },
+   "created_at": "2026-12-16T07:34:28.610261+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 11,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.5",
+    "input": {
+     "path": "README.md"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:28.613887+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 18,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.8",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1460,
+     "output_tokens": 24
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1073
+   },
+   "created_at": "2026-12-16T07:34:41.371681+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 12,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.5",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 274,
+     "preview": "<untrusted_repository_content>\n@@ -1,3 +1,8 @@\n   1   # ledger-ui\n   2   \n   3   Internal ledger viewer.\n   4 + \n   5 + ## Local setup\n   6 + \n   7 + 1. Install dependencies with `pnpm install`.\n   8 + 2. Start the dev server with `pnpm dev`.\n</untrusted_repository_content>",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:28.615943+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 13,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.6",
+    "input": {
+     "messages": 5,
+     "iteration": 3
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:28.619231+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 14,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.6",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 878,
+     "output_tokens": 49
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "submit_review"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 2041
+   },
+   "created_at": "2026-12-16T07:34:30.662266+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 15,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate output schema",
+    "step": "1.7",
+    "input": {
+     "schema": "ReviewSubmission"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:30.664766+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 16,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.7",
+    "error": null,
+    "usage": null,
+    "output": {
+     "valid": true,
+     "findings": 0
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:30.667342+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 17,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate line references",
+    "step": "1.8",
+    "input": {
+     "findings": 0
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:30.669611+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 18,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.8",
+    "error": null,
+    "usage": null,
+    "output": {
+     "kept": 0,
+     "dropped": 0,
+     "reasons": []
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:30.672535+00:00"
+  },
+  {
+   "run_id": "8db02476-b332-4d49-bb0f-767463e5c8f7",
+   "seq": 19,
+   "type": "status_changed",
+   "payload": {
+    "to": "succeeded",
+    "from": "running"
+   },
+   "created_at": "2026-12-16T07:34:30.675334+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 2,
+   "type": "status_changed",
+   "payload": {
+    "to": "running",
+    "from": "queued"
+   },
+   "created_at": "2026-12-16T07:34:30.685229+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 3,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Snapshot pull request",
+    "step": "1.1",
+    "input": {
+     "pr": "linkshelf-1",
+     "source": "fixture"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:30.689460+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 4,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.1",
+    "error": null,
+    "usage": null,
+    "output": {
+     "files": 3,
+     "hunks": 3,
+     "excluded": [],
+     "head_sha": "7ea3afe"
+    },
+    "duration_ms": 21
+   },
+   "created_at": "2026-12-16T07:34:30.716321+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 5,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.2",
+    "input": {
+     "messages": 1,
+     "iteration": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:30.723357+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 6,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.2",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 701,
+     "output_tokens": 17
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "list_changed_files"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 705
+   },
+   "created_at": "2026-12-16T07:34:31.431206+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 7,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "list_changed_files",
+    "step": "1.3",
+    "input": {},
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:31.434816+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 8,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.3",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 316,
+     "preview": "[{\"path\": \"linkshelf/admin.py\", \"status\": \"added\", \"additions\": 17, \"deletions\": 0, \"excluded\": false}, {\"path\": \"linkshelf/store.py\", \"status\": \"modified\", \"additions\": 33, \"deletions\": 7, \"excluded\": false}, {\"path\": \"tests/test_store.py\", \"status\": \"modified\", \"additions\": 13, \"deletions\": 0, \"excluded\": false}]",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:31.437045+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 9,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.4",
+    "input": {
+     "messages": 3,
+     "iteration": 2
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:31.440768+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 10,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.4",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 842,
+     "output_tokens": 24
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 977
+   },
+   "created_at": "2026-12-16T07:34:32.420055+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 11,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.5",
+    "input": {
+     "path": "linkshelf/admin.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:32.423718+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 12,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.5",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 726,
+     "preview": "<untrusted_repository_content>\n@@ -0,0 +1,17 @@\n   1 + import os\n   2 + \n   3 + from linkshelf.store import LinkStore\n   4 + \n   5 + \n   6 + def is_admin(token: str | None) -> bool:\n   7 +     \"\"\"Admin calls carry the token from LINKSHELF_ADMIN_TOKEN in the X-Admin-Token header.\"\"\"\n   8 +     return token == os.environ.get(\"LINKSHELF_ADMIN_TOKEN\")\n   9 + \n  10 + \n  11 + def purge(store: LinkStore, token: str | None) -> int:\n  12 +     \"\"\"Delete every link. Admin only.\"\"\"\n  13 +     if not is_admin(token):\n  14 +         raise PermissionError(\"admin token required\")\n  15 +     deleted = store.d",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:32.425704+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 13,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.6",
+    "input": {
+     "messages": 5,
+     "iteration": 3
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:32.428821+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 14,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.6",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1105,
+     "output_tokens": 23
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1001
+   },
+   "created_at": "2026-12-16T07:34:33.432182+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 15,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.7",
+    "input": {
+     "path": "linkshelf/store.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:33.435525+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 16,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.7",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 2801,
+     "preview": "<untrusted_repository_content>\n@@ -1,25 +1,51 @@\n   1   import sqlite3\n     - from dataclasses import dataclass\n   2 + from dataclasses import dataclass, field\n   3 + from datetime import datetime, timezone\n   4   \n   5   \n   6   @dataclass\n   7   class Link:\n   8       slug: str\n   9       url: str\n  10 +     expires_at: str | None = None\n  11 +     tags: list[str] = field(default_factory=list)\n  12   \n  13   \n  14   class LinkStore:\n  15       def __init__(self, path: str = \":memory:\") -> None:\n  16           self.db = sqlite3.connect(path)\n     -         self.db.execute(\"CREATE TABLE IF NOT",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:33.437469+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 17,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.8",
+    "input": {
+     "messages": 7,
+     "iteration": 4
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:33.440630+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 18,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.8",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1998,
+     "output_tokens": 23
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1362
+   },
+   "created_at": "2026-12-16T07:34:34.805044+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 19,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.9",
+    "input": {
+     "path": "tests/test_store.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:34.808525+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 20,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.9",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 750,
+     "preview": "<untrusted_repository_content>\n@@ -16,3 +16,16 @@\n  16   def test_rejects_other_schemes() -> None:\n  17       with pytest.raises(ValueError):\n  18           LinkStore().create(\"x\", \"javascript:alert(1)\")\n  19 + \n  20 + \n  21 + def test_expired_link_does_not_resolve() -> None:\n  22 +     store = LinkStore()\n  23 +     store.create(\"old\", \"https://example.com\", expires_at=\"2000-01-01T00:00:00+00:00\")\n  24 +     assert store.resolve(\"old\") is None\n  25 + \n  26 + \n  27 + def test_search_by_url() -> None:\n  28 +     store = LinkStore()\n  29 +     store.create(\"a\", \"https://example.com/docs\")\n  30 +",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:34.810469+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 21,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.10",
+    "input": {
+     "messages": 9,
+     "iteration": 5
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:34.813871+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 22,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.10",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 2298,
+     "output_tokens": 59
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "submit_review"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 2510
+   },
+   "created_at": "2026-12-16T07:34:37.326419+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 23,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate output schema",
+    "step": "1.11",
+    "input": {
+     "schema": "ReviewSubmission"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:37.328759+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 24,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.11",
+    "error": null,
+    "usage": null,
+    "output": {
+     "valid": true,
+     "findings": 0
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:37.330653+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 25,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate line references",
+    "step": "1.12",
+    "input": {
+     "findings": 0
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:37.332513+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 26,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.12",
+    "error": null,
+    "usage": null,
+    "output": {
+     "kept": 0,
+     "dropped": 0,
+     "reasons": []
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:37.334348+00:00"
+  },
+  {
+   "run_id": "b69376d5-3cd0-4af0-a159-41b4fad71fc8",
+   "seq": 27,
+   "type": "status_changed",
+   "payload": {
+    "to": "succeeded",
+    "from": "running"
+   },
+   "created_at": "2026-12-16T07:34:37.336115+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 2,
+   "type": "status_changed",
+   "payload": {
+    "to": "running",
+    "from": "queued"
+   },
+   "created_at": "2026-12-16T07:34:37.343959+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 3,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Snapshot pull request",
+    "step": "1.1",
+    "input": {
+     "pr": "payments-api-87",
+     "source": "fixture"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:37.347705+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 4,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.1",
+    "error": null,
+    "usage": null,
+    "output": {
+     "files": 4,
+     "hunks": 3,
+     "excluded": [
+      "deploy/.env.staging"
+     ],
+     "head_sha": "3e7b9d1"
+    },
+    "duration_ms": 16
+   },
+   "created_at": "2026-12-16T07:34:37.365791+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 5,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.2",
+    "input": {
+     "messages": 1,
+     "iteration": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:37.371522+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 6,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.2",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 700,
+     "output_tokens": 17
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "list_changed_files"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 825
+   },
+   "created_at": "2026-12-16T07:34:38.199208+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 7,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "list_changed_files",
+    "step": "1.3",
+    "input": {},
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:38.202824+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 8,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.3",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 419,
+     "preview": "[{\"path\": \"app/main.py\", \"status\": \"modified\", \"additions\": 5, \"deletions\": 1, \"excluded\": false}, {\"path\": \"app/webhooks/ratelimit.py\", \"status\": \"added\", \"additions\": 21, \"deletions\": 0, \"excluded\": false}, {\"path\": \"deploy/.env.staging\", \"status\": \"added\", \"additions\": 0, \"deletions\": 0, \"excluded\": true}, {\"path\": \"tests/test_webhooks.py\", \"status\": \"modified\", \"additions\": 6, \"deletions\": 0, \"excluded\": false}]",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:38.204909+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 9,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.4",
+    "input": {
+     "messages": 3,
+     "iteration": 2
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:38.208528+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 10,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.4",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 879,
+     "output_tokens": 23
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 964
+   },
+   "created_at": "2026-12-16T07:34:39.175359+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 11,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.5",
+    "input": {
+     "path": "app/main.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:39.187381+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 12,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.5",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 818,
+     "preview": "<untrusted_repository_content>\n@@ -1,12 +1,16 @@\n     - from fastapi import FastAPI, Request\n   1 + from fastapi import FastAPI, HTTPException, Request\n   2   \n   3 + from app.redis import redis\n   4   from app.webhooks.handlers import handle_event\n   5 + from app.webhooks.ratelimit import LIMIT_PER_WINDOW, WINDOW_SECONDS, client_key, hit\n   6   \n   7   app = FastAPI()\n   8   \n   9   \n  10   @app.post(\"/webhooks/github\")\n  11   async def github_webhook(request: Request) -> dict[str, str]:\n  12 +     if not await hit(redis, client_key(request), LIMIT_PER_WINDOW, WINDOW_SECONDS):\n  13 +         ",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:39.190013+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 13,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.6",
+    "input": {
+     "messages": 5,
+     "iteration": 3
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:39.193670+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 14,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.6",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1147,
+     "output_tokens": 26
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "get_file_diff"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 1091
+   },
+   "created_at": "2026-12-16T07:34:40.286589+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 15,
+   "type": "step_started",
+   "payload": {
+    "kind": "tool",
+    "name": "get_file_diff",
+    "step": "1.7",
+    "input": {
+     "path": "app/webhooks/ratelimit.py"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:40.289923+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 16,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.7",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 813,
+     "preview": "<untrusted_repository_content>\n@@ -0,0 +1,21 @@\n   1 + \"\"\"Rate limiting for inbound webhooks.\"\"\"\n   2 + \n   3 + from fastapi import Request\n   4 + from redis.asyncio import Redis\n   5 + \n   6 + WINDOW_SECONDS = 60\n   7 + LIMIT_PER_WINDOW = 120\n   8 + \n   9 + \n  10 + def client_key(request: Request) -> str:\n  11 +     forwarded = request.headers.get(\"X-Forwarded-For\")\n  12 +     if forwarded:\n  13 +         return forwarded.split(\",\")[0].strip()\n  14 +     return request.client.host if request.client else \"unknown\"\n  15 + \n  16 + \n  17 + async def hit(redis: Redis, key: str, limit: int, window_",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:40.291977+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 17,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.8",
+    "input": {
+     "messages": 7,
+     "iteration": 4
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:40.295423+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 20,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.9",
+    "error": null,
+    "usage": null,
+    "output": {
+     "chars": 494,
+     "preview": "<untrusted_repository_content>\n@@ -8,3 +8,9 @@\n   8   def test_webhook_accepts_event() -> None:\n   9       response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})\n  10       assert response.status_code == 200\n  11 + \n  12 + \n  13 + def test_webhook_under_limit_is_accepted() -> None:\n  14 +     for _ in range(3):\n  15 +         response = client.post(\"/webhooks/github\", json={\"action\": \"opened\"})\n  16 +         assert response.status_code == 200\n</untrusted_repository_content>",
+     "is_error": false
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:41.378699+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 21,
+   "type": "step_started",
+   "payload": {
+    "kind": "model",
+    "name": "Model call",
+    "step": "1.10",
+    "input": {
+     "messages": 9,
+     "iteration": 5
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:41.383463+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 22,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.10",
+    "error": null,
+    "usage": {
+     "estimated": false,
+     "input_tokens": 1648,
+     "output_tokens": 160
+    },
+    "output": {
+     "model": "qwen3:8b",
+     "tool_calls": [
+      "submit_review"
+     ],
+     "stop_reason": "tool_use"
+    },
+    "duration_ms": 6662
+   },
+   "created_at": "2026-12-16T07:34:48.048616+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 23,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate output schema",
+    "step": "1.11",
+    "input": {
+     "schema": "ReviewSubmission"
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:48.051116+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 24,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.11",
+    "error": null,
+    "usage": null,
+    "output": {
+     "valid": true,
+     "findings": 1
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:48.053204+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 25,
+   "type": "step_started",
+   "payload": {
+    "kind": "system",
+    "name": "Validate line references",
+    "step": "1.12",
+    "input": {
+     "findings": 1
+    },
+    "attempt": 1
+   },
+   "created_at": "2026-12-16T07:34:48.055320+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 26,
+   "type": "step_finished",
+   "payload": {
+    "step": "1.12",
+    "error": null,
+    "usage": null,
+    "output": {
+     "kept": 1,
+     "dropped": 0,
+     "reasons": []
+    },
+    "duration_ms": 0
+   },
+   "created_at": "2026-12-16T07:34:48.057249+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "seq": 27,
+   "type": "status_changed",
+   "payload": {
+    "to": "succeeded",
+    "from": "running"
+   },
+   "created_at": "2026-12-16T07:34:48.059014+00:00"
+  }
+ ],
+ "findings": [
+  {
+   "run_id": "07c69313-8793-4b6b-8417-e1365eb9a427",
+   "ordinal": 0,
+   "status": "kept",
+   "drop_reason": null,
+   "file": "tests/test_webhooks.py",
+   "line": 13,
+   "severity": "medium",
+   "confidence": "high",
+   "title": "Missing test for 429 response",
+   "body": "The test_webhook_under_limit_is_accepted test only checks for successful responses. There is no test case that verifies the 429 Too Many Requests response when the rate limit is exceeded.",
+   "id": "5962f2c9-f9b2-4f6f-9efc-284fcd34dcc7",
+   "created_at": "2026-12-15T14:42:12.300345+00:00",
+   "updated_at": "2026-12-15T14:42:12.300345+00:00"
+  },
+  {
+   "run_id": "e9f97310-9bfe-4b18-b7aa-176ec0a552cc",
+   "ordinal": 0,
+   "status": "kept",
+   "drop_reason": null,
+   "file": "tests/test_webhooks.py",
+   "line": 13,
+   "severity": "medium",
+   "confidence": "high",
+   "title": "Missing test for 429 response",
+   "body": "The test_webhook_under_limit_is_accepted test only checks for successful responses. There is no test case that verifies the 429 Too Many Requests response when the rate limit is exceeded.",
+   "id": "d4b80618-ea56-4e37-948a-7f0a5dcbb58d",
+   "created_at": "2026-12-15T14:43:07.509366+00:00",
+   "updated_at": "2026-12-15T14:43:07.509366+00:00"
+  },
+  {
+   "run_id": "650f20db-70c2-44d2-b6d1-fcb6c41246d0",
+   "ordinal": 0,
+   "status": "kept",
+   "drop_reason": null,
+   "file": "tests/test_webhooks.py",
+   "line": 13,
+   "severity": "medium",
+   "confidence": "high",
+   "title": "Missing test for 429 response",
+   "body": "The test_webhook_under_limit_is_accepted test only checks for successful responses. There is no test case that verifies the 429 Too Many Requests response when the rate limit is exceeded.",
+   "id": "23c002af-ecca-4e63-8dc5-c9ad7c61ffc6",
+   "created_at": "2026-12-16T07:34:48.059014+00:00",
+   "updated_at": "2026-12-16T07:34:48.059014+00:00"
+  }
+ ]
+}

@@ -21,6 +21,8 @@ import { EvalProgress, FoundScore } from "./parts";
 const START_ERRORS: Record<string, MessageKey> = {
   provider_not_enabled: "evals.error.provider_not_enabled",
   suite_invalid: "evals.error.suite_invalid",
+  demo_rate_limited: "demo.error.rate_limited",
+  demo_busy: "demo.error.busy",
 };
 
 /** Eval Lab: run the review agent over cases with an answer key; scoring is code (ADR-0012). */
@@ -140,7 +142,7 @@ export function EvalsPage() {
                         when: intl.formatDate(ev.created_at, { dateStyle: "medium", timeStyle: "medium" }),
                       })}
                     >
-                      <ReviewerTag provider={ev.provider} model={ev.model} />
+                      <ReviewerTag provider={ev.provider} model={ev.model} recorded={ev.recorded} />
                     </Link>
                   </td>
                   <td>

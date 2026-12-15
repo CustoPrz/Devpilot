@@ -16,6 +16,8 @@ DevPilot responde con tres capacidades:
 
 > **Estado:** fase temprana y en desarrollo activo. Las tres capacidades funcionan de extremo a extremo en local. **Observar**: un agente de revisión de código se ejecuta sobre un proveedor con guion o sobre un modelo local real, con pull requests de ejemplo o reales leídos de GitHub. **Controlar**: una persona aprueba el texto exacto de la revisión antes de publicarla. **Demostrar**: una batería de evaluación puntúa a un revisor contra una hoja de respuestas. Consulta [Qué funciona hoy](#qué-funciona-hoy). DevPilot es un nombre provisional.
 
+> **Demo pública:** [devpilot.custoprz.dev](https://devpilot.custoprz.dev). Solo pull requests de ejemplo: lanza una revisión con guion, apruébala, ejecuta una evaluación y abre las ejecuciones reales de `qwen3:8b` grabadas en una GPU local. No se publica nada en ningún sitio. Funciona en un plan gratuito, así que la primera visita tras un rato sin uso tarda alrededor de un minuto en despertar. Cómo está montada: [docs/deployment.md](docs/deployment.md).
+
 ---
 
 ## Por qué existe
@@ -169,6 +171,8 @@ design/          tokens de diseño (la fuente de verdad de cada color, tamaño y
 docs/adr/        registros de decisiones de arquitectura
 docs/            arquitectura, guía de desarrollo, discovery
 fixtures/prs/    pull requests de ejemplo para desarrollo, tests y modo demo
+demo/            ejecuciones reales del modelo local grabadas para la demo pública
+Dockerfile       imagen de la demo pública (la despliega render.yaml)
 scripts/         PostgreSQL portable para Windows
 ```
 

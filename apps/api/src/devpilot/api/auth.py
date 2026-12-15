@@ -36,6 +36,8 @@ class SessionInfo(BaseModel):
     user: SessionUser | None
     # Where to install the GitHub App on more repositories; None in local mode.
     install_url: str | None
+    # True on the public demo: the UI shows a notice and explains recorded runs.
+    demo: bool = False
 
 
 @router.get("/api/session")
@@ -45,7 +47,7 @@ async def session_info(
     sessions: Annotated[async_sessionmaker[AsyncSession], Depends(get_sessions)],
 ) -> SessionInfo:
     if settings.auth_mode == "local":
-        return SessionInfo(mode="local", user=None, install_url=None)
+        return SessionInfo(mode="local", user=None, install_url=None, demo=settings.demo)
     async with sessions() as s:
         found = await auth.resolve_session(s, request.cookies.get(auth.SESSION_COOKIE))
     user = (

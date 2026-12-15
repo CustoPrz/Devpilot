@@ -2,8 +2,9 @@
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pydantic import PostgresDsn, SecretStr
+from pydantic import PostgresDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,8 +12,39 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_prefix="DEVPILOT_", extra="ignore")
 
     env: str = "development"
-    # Async SQLAlchemy URL, e.g. postgresql+asyncpg://user:pass@localhost:54329/devpilot
+    # Async SQLAlchemy URL, e.g. postgresql+asyncpg://user:pass@localhost:54329/devpilot.
+    # A plain postgres:// URL from a hosting provider is accepted and converted.
     database_url: PostgresDsn
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _asyncpg_url(cls, value: object) -> object:
+        """Accept the libpq-style URLs hosted Postgres providers hand out (postgres://...,
+        ?sslmode=require) and turn them into what SQLAlchemy's asyncpg driver expects."""
+        if not isinstance(value, str):
+            return value
+        parts = urlsplit(value)
+        scheme = parts.scheme
+        if scheme in ("postgres", "postgresql"):
+            scheme = "postgresql+asyncpg"
+        query = dict(parse_qsl(parts.query))
+        sslmode = query.pop("sslmode", None)
+        query.pop("channel_binding", None)  # libpq-only; asyncpg negotiates SCRAM itself
+        if sslmode in ("require", "verify-ca", "verify-full") and "ssl" not in query:
+            query["ssl"] = "require"
+        return urlunsplit((scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
+    # Public demo (docs/deployment.md): no GitHub, scripted reviewer only, worker inside the
+    # API process, write rate limits, and recorded real runs loaded from demo/recorded.json.
+    demo: bool = False
+    worker_in_process: bool = False
+    # Built web app to serve from the API (single origin in production); None in development.
+    static_dir: Path | None = None
+    demo_seed_file: Path = Path(__file__).resolve().parents[4] / "demo" / "recorded.json"
+    demo_writes_per_hour: int = 30  # per client
+    demo_writes_per_hour_total: int = 300
+    demo_max_open_jobs: int = 20
+    demo_retention_hours: int = 24  # visitor-created runs and evaluations are pruned after this
 
     # Job queue
     job_lease_seconds: int = 60
@@ -48,6 +80,8 @@ class Settings(BaseSettings):
 
     @property
     def github_enabled(self) -> bool:
+        if self.demo:
+            return False  # a public demo never holds GitHub credentials
         return bool(
             self.github_app_id
             and self.github_app_slug

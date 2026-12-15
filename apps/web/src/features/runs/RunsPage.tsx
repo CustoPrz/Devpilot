@@ -87,7 +87,7 @@ export function RunsPage() {
                     {intl.formatDate(run.created_at, { dateStyle: "medium", timeStyle: "short" })}
                   </td>
                   <td>
-                    <ReviewerTag provider={run.provider} model={run.model} />
+                    <ReviewerTag provider={run.provider} model={run.model} recorded={run.recorded} />
                   </td>
                   <td className={styles.mono}>{run.agent_version ?? "–"}</td>
                 </tr>

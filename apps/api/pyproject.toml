@@ -19,6 +19,8 @@ dependencies = [
 devpilot-worker = "devpilot.worker:main"
 devpilot-openapi = "devpilot.openapi:main"
 devpilot-github-app = "devpilot.devtools.github_app_setup:main"
+devpilot-demo-export = "devpilot.demo.recorded:export_main"
+devpilot-demo-seed = "devpilot.demo.recorded:seed_main"
 
 [build-system]
 requires = ["hatchling"]

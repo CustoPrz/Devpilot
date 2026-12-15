@@ -16,6 +16,8 @@ DevPilot answers that with three capabilities:
 
 > **Status:** early and in active development. All three capabilities work end to end on a local machine. **Observe**: a code review agent runs on a scripted provider or a real local model, over sample pull requests or real ones read from GitHub. **Gate**: a person approves the exact review before it is posted. **Prove**: an evaluation suite scores a reviewer against an answer key. See [What works today](#what-works-today). DevPilot is a working name.
 
+> **Live demo:** [devpilot.custoprz.dev](https://devpilot.custoprz.dev). Sample pull requests only: start a scripted review, approve it, run an evaluation, and open the real `qwen3:8b` runs recorded on a local GPU. Nothing is posted anywhere. It runs on a free plan, so the first visit after a quiet spell takes about a minute to wake up. How it is built: [docs/deployment.md](docs/deployment.md).
+
 ---
 
 ## Why this exists
@@ -169,6 +171,8 @@ design/          design tokens (the source of truth for every colour, size and m
 docs/adr/        architecture decision records
 docs/            architecture, development guide, discovery
 fixtures/prs/    sample pull requests used in development, tests and demo mode
+demo/            real local-model runs recorded for the public demo
+Dockerfile       public demo image (render.yaml deploys it)
 scripts/         portable PostgreSQL for Windows
 ```
 

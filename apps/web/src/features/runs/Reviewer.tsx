@@ -18,10 +18,13 @@ export function ReviewerTag({
   provider,
   model,
   detailed = false,
+  recorded = false,
 }: {
   provider: string | null | undefined;
   model: string | null | undefined;
   detailed?: boolean;
+  /** Imported into the public demo from a real run on a development machine. */
+  recorded?: boolean | undefined;
 }) {
   const t = useT();
   if (provider === "fake") {
@@ -36,6 +39,11 @@ export function ReviewerTag({
       <span className={styles.local}>
         {detailed ? <span>{t("provider.local")}</span> : null}
         <code className={styles.model}>{model ?? "–"}</code>
+        {recorded ? (
+          <span className={styles.recorded} title={t("provider.recordedHint")}>
+            {t("provider.recorded")}
+          </span>
+        ) : null}
       </span>
     );
   }

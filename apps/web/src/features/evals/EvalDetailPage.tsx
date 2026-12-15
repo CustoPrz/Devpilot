@@ -59,7 +59,7 @@ function Detail({ ev }: { ev: EvalDetail }) {
           <div>
             <dt>{t("evals.col.reviewer")}</dt>
             <dd>
-              <ReviewerTag provider={ev.provider} model={ev.model} detailed />
+              <ReviewerTag provider={ev.provider} model={ev.model} recorded={ev.recorded} detailed />
             </dd>
           </div>
           <div>

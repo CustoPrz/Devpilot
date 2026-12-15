@@ -288,6 +288,7 @@ def _summary(run: Run, kept: int, dropped: int) -> RunSummary:
         findings_kept=kept,
         findings_dropped=dropped,
         error=run.error,
+        recorded=bool(run.input.get("recorded")),
     )
 
 

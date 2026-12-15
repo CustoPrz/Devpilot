@@ -97,6 +97,17 @@
 .signOut:hover { color: var(--text-primary); }
 .footError { margin: 0; }
 
+/* Public demo notice: neutral ink on the pane, not the human red (nothing to decide here). */
+.demo {
+  padding: var(--space-2) var(--space-6);
+  border-bottom: var(--border);
+  background: var(--surface-pane);
+  font: var(--text-small);
+  color: var(--text-secondary);
+}
+.demo strong { color: var(--text-primary); }
+.demo a { color: var(--text-primary); text-underline-offset: 2px; }
+
 @media (max-width: 767px) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   /* Two rows on phones: brand and sections, then account and language. */
@@ -109,6 +120,7 @@
   .foot { margin: 0 0 0 auto; padding: 0; grid-auto-flow: column; align-items: center; }
   .item { white-space: nowrap; }
   .workspace { display: none; }
+  .demo { padding: var(--space-2) var(--space-4); }
   .user { gap: var(--space-3); }
   .login { display: none; }
   .footError { position: absolute; top: 100%; right: var(--space-4); background: var(--surface-pane); padding: var(--space-1) var(--space-2); border: var(--border); }

@@ -132,7 +132,7 @@ function Inspector({ run, live }: { run: RunDetail; live: ReadonlySet<string> })
           <div>
             <dt>{t("run.fact.provider")}</dt>
             <dd>
-              <ReviewerTag provider={run.provider} model={run.model} detailed />
+              <ReviewerTag provider={run.provider} model={run.model} detailed recorded={run.recorded} />
             </dd>
           </div>
           <div>

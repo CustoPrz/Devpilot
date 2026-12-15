@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { ApiError, keys, useActions, useLogout, useSession } from "../api/client";
 import { ErrorState, InlineError, Loading } from "../components/States";
 import { useLocale, useT, type Locale } from "../i18n";
+import { DemoNotice } from "./DemoNotice";
 import styles from "./AppShell.module.css";
 
 const LOCALES: { id: Locale; label: string }[] = [
@@ -118,7 +119,9 @@ export function AppShell() {
               </button>
             </div>
           ) : (
-            <span className={styles.workspace}>{t("nav.localMode")}</span>
+            <span className={styles.workspace}>
+              {session.data.demo ? t("nav.demoMode") : t("nav.localMode")}
+            </span>
           )}
           {logout.isError ? (
             <InlineError className={styles.footError}>{t("nav.signOutError")}</InlineError>
@@ -127,6 +130,7 @@ export function AppShell() {
         </div>
       </nav>
       <main className={styles.main}>
+        {session.data.demo ? <DemoNotice /> : null}
         <Outlet />
       </main>
     </div>

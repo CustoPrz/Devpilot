@@ -9,3 +9,4 @@
   font: var(--text-code);
   color: var(--text-primary);
 }
+.recorded { font: var(--text-small); color: var(--text-tertiary); }

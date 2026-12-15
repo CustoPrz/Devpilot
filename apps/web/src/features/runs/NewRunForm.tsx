@@ -211,7 +211,7 @@ export function NewRunForm() {
 
       <p id="new-run-hint" className={styles.hint} aria-live="polite">
         {!onGitHub ? (
-          github ? t("runs.new.hint.samples") : t("runs.new.hint")
+          github || session.data?.demo ? t("runs.new.hint.samples") : t("runs.new.hint")
         ) : repos.isError || pulls.isError ? null : repos.data && repoList.length === 0 ? (
           <>
             {t("runs.new.repo.none")}{" "}
@@ -249,9 +249,13 @@ export function NewRunForm() {
       </p>
       {create.isError ? (
         <InlineError className={styles.formError}>
-          {t("runs.new.error", {
-            detail: create.error instanceof ApiError ? create.error.message : "",
-          })}
+          {create.error instanceof ApiError && create.error.message === "demo_rate_limited"
+            ? t("demo.error.rate_limited")
+            : create.error instanceof ApiError && create.error.message === "demo_busy"
+              ? t("demo.error.busy")
+              : t("runs.new.error", {
+                  detail: create.error instanceof ApiError ? create.error.message : "",
+                })}
         </InlineError>
       ) : null}
     </section>

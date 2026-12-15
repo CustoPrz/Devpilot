@@ -190,6 +190,7 @@ async def _detail(s: AsyncSession, ev: EvalRun) -> EvalDetail:
         agent_version=ev.agent_version,
         created_at=ev.created_at,
         totals=_totals(results, runs),
+        recorded=bool(runs) and all(r.input.get("recorded") for r in runs),
         cases=results,
     )
 
