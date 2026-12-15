@@ -35,3 +35,6 @@ apps/web/openapi.json
 
 # fixture with a deliberately fake secret: tests prove it is excluded before any model sees it
 !fixtures/prs/payments-api-87/head/deploy/.env.staging
+
+# third-party skills are installed locally, not redistributed (see docs/skills.md)
+.claude/skills/

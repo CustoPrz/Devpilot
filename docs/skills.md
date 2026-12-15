@@ -5,7 +5,7 @@ Which skills are used, where they come from, and which one leads each phase. Thi
 | Skill | Source / version | Scope | Role |
 |---|---|---|---|
 | `frontend-design` | anthropics/claude-plugins-official, plugin v1.1.1 (markdown only) | project (`.claude/settings.json`) | Aesthetic direction (phase B) |
-| `web-design-guidelines` | vercel-labs/agent-skills @ `18e8440f`; rules snapshot SHA-256 `d246b026…0234` (verified) | project (`.claude/skills/`) | Accessibility and interaction checklist (phases D–F) |
+| `web-design-guidelines` | vercel-labs/agent-skills @ `18e8440f`; rules snapshot SHA-256 `d246b026…0234` (verified) | project (`.claude/skills/`, installed locally and not committed: the upstream repository publishes no licence) | Accessibility and interaction checklist (phases D–F) |
 | `impeccable` | pre-installed, user scope | user | Critique, audit, polish, DESIGN.md (phases C, E) |
 | `taste-skill` | pre-installed, user scope | user | Anti-slop art direction, app-screen rules (phase B, E) |
 | `emil-design-eng`, `animate`, `review-animations`, `animation-performance` | pre-installed, user scope | user | Motion and interaction detail (phases D, E) |
