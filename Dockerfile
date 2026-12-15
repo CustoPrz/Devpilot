@@ -8,6 +8,8 @@ RUN npm install -g pnpm@12.29.0
 COPY apps/web/package.json apps/web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY apps/web/ ./
+# The design tokens live at the repo root (the single source of truth).
+COPY design/ /src/design/
 # The generated API types are committed, so the build needs no Python.
 RUN pnpm exec tsc -p tsconfig.json && pnpm exec vite build
 
