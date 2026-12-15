@@ -14,7 +14,7 @@ DevPilot answers that with three capabilities:
 | **Gate** | What will reach my repository? | The model never holds write access. It can only *propose*. An action happens only after a person approves its exact content. |
 | **Prove** | Is this agent any good on *my* code? | Reproducible evaluations on your own repositories, so you choose an agent version or model on evidence, not on a demo. |
 
-> **Status:** early and in active development. **Observe** works end to end today, with a code review agent that runs on a scripted provider or a real local model, over sample pull requests or real ones read from GitHub. **Gate** and **Prove** are designed but not built yet; see [What works today](#what-works-today). DevPilot is a working name.
+> **Status:** early and in active development. All three capabilities work end to end on a local machine. **Observe**: a code review agent runs on a scripted provider or a real local model, over sample pull requests or real ones read from GitHub. **Gate**: a person approves the exact review before it is posted. **Prove**: an evaluation suite scores a reviewer against an answer key. See [What works today](#what-works-today). DevPilot is a working name.
 
 ---
 
@@ -68,7 +68,8 @@ The model listed the files, read each diff and submitted one valid finding, a mi
 | Run Inspector with live progress (SSE with resume), runs list, English and Spanish UI | Working |
 | Sign-in with GitHub; pull requests read through a GitHub App with down-scoped tokens; signed webhooks; per-user workspaces | Working against a real GitHub App |
 | **Gate:** findings become a proposed review; approval inbox; approval bound to the hash of the exact content, single use, 10-minute expiry; effectively-once posting | Built and tested against a simulated GitHub; first post to a real pull request pending |
-| **Prove:** evaluation datasets (seeded bugs, historical fixes, human labels), comparison of agent versions and models | Designed (Slice 4) |
+| **Prove:** Eval Lab; a suite of sample pull requests with seeded defects and an answer key, scored by code (file and line), every case an inspectable run, results compared across reviewers and agent versions | Working: 3 cases, 5 seeded defects ([ADR-0012](docs/adr/0012-eval-lab.md)) |
+| **Prove, next:** historical fixes and human labels as cases, cost per case, regression gate in CI | Designed |
 | Anthropic as the hosted provider, behind per-run and daily budgets | Designed, waiting for a defined budget |
 
 Without a GitHub App configured, DevPilot runs in **local mode**: no sign-in, and reviews use the fictional sample pull requests in [`fixtures/prs/`](fixtures/prs/), which the UI labels as samples. With one, you sign in with GitHub and review pull requests in the repositories where you installed it ([setup guide](docs/github-app.md)).
@@ -178,7 +179,7 @@ scripts/         portable PostgreSQL for Windows
 1. **Slice 1: local run** (done): agent, queue, validation and live inspector, on sample PRs.
 2. **Slice 2: GitHub** (done): GitHub App with down-scoped tokens; sign-in without stored GitHub tokens; per-user workspaces; signed webhooks.
 3. **Slice 3: Gate** (built): findings become a proposed review, approved against the hash of its exact content and posted once ([ADR-0011](docs/adr/0011-gate-approvals-and-publishing.md)).
-4. **Slice 4: Prove.** Evaluation datasets and a report comparing agent versions and models on precision, recall, cost and latency.
+4. **Slice 4: Prove** (built): the Eval Lab scores a reviewer against an answer key, in code, and keeps every case inspectable ([ADR-0012](docs/adr/0012-eval-lab.md)). First measurement: `qwen3:8b` found **0 of 5** seeded defects; the scripted reviewer finds 2 of 5 by construction.
 
 Later: DevPilot as a read-only MCP server, so an agent in your editor can ask "what did the review of this PR find?".
 

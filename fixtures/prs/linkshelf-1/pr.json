@@ -1,0 +1,12 @@
+{
+  "id": "linkshelf-1",
+  "repo": "sample-org/linkshelf",
+  "number": 1,
+  "title": "Expiring links, tags, search and an admin purge",
+  "author": "devpilot-fixtures",
+  "base_ref": "main",
+  "head_ref": "feature/expiry-and-search",
+  "base_sha": "55159ef",
+  "head_sha": "7ea3afe",
+  "description": "Links can expire and carry tags. Adds URL search and an admin-only purge."
+}

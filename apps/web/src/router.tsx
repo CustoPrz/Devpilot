@@ -4,6 +4,8 @@ import { AppShell } from "./app/AppShell";
 import { SignInPage, validateSignInSearch } from "./app/SignInPage";
 import { ErrorState } from "./components/States";
 import { ApprovalsPage } from "./features/approvals/ApprovalsPage";
+import { EvalDetailPage } from "./features/evals/EvalDetailPage";
+import { EvalsPage } from "./features/evals/EvalsPage";
 import { RunInspector } from "./features/runs/RunInspector";
 import { RunsPage } from "./features/runs/RunsPage";
 import { useT } from "./i18n";
@@ -62,7 +64,23 @@ export const approvalsRoute = createRoute({
   }),
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, signInRoute, runsRoute, runRoute, approvalsRoute]);
+const evalsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/evals", component: EvalsPage });
+
+export const evalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/evals/$evalId",
+  component: EvalDetailPage,
+});
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  signInRoute,
+  runsRoute,
+  runRoute,
+  approvalsRoute,
+  evalsRoute,
+  evalRoute,
+]);
 
 export const router = createRouter({ routeTree, defaultPreload: "intent", defaultErrorComponent: RouteError });
 

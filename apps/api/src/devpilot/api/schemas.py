@@ -183,3 +183,86 @@ class ApproveActionRequest(BaseModel):
     """The hash of the content the client displayed; it must match the stored one."""
 
     payload_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+# --- Eval Lab (ADR-0012) -------------------------------------------------------------------
+
+
+class ExpectedIssueOut(BaseModel):
+    id: str
+    file: str
+    lines: tuple[int, int]
+    title: str
+
+
+class EvalCaseOut(BaseModel):
+    id: str
+    pr_id: str
+    title: str
+    expected: list[ExpectedIssueOut]
+    acceptable: list[ExpectedIssueOut]
+
+
+class SuiteOut(BaseModel):
+    suite: str
+    cases: list[EvalCaseOut]
+
+
+class CreateEvalRequest(BaseModel):
+    provider: Literal["fake", "ollama"] = "fake"
+
+
+class EvalTotals(BaseModel):
+    cases: int
+    finished: int
+    failed: int
+    expected: int
+    found: int
+    unexpected: int
+    acceptable: int
+    dropped: int
+    input_tokens: int | None
+    output_tokens: int | None
+    usage_estimated: bool
+    duration_ms: int | None
+
+
+class EvalSummary(BaseModel):
+    id: UUID
+    suite: str
+    status: Literal["running", "finished"]
+    provider: str
+    model: str | None
+    agent_version: str
+    created_at: datetime
+    totals: EvalTotals
+
+
+class EvalFindingRef(BaseModel):
+    """A kept finding, as scoring saw it."""
+
+    title: str
+    file: str
+    line: int
+
+
+class EvalIssueResult(BaseModel):
+    issue: ExpectedIssueOut
+    finding: EvalFindingRef | None  # None when missed
+
+
+class EvalCaseResult(BaseModel):
+    case_id: str
+    title: str
+    run_id: UUID
+    run_status: RunStatus
+    run_error: str | None
+    duration_ms: int | None
+    expected: list[EvalIssueResult]
+    acceptable: list[EvalIssueResult]  # only the acceptable issues that were found
+    unexpected: list[EvalFindingRef]
+    dropped: int
+
+
+class EvalDetail(EvalSummary):
+    cases: list[EvalCaseResult]

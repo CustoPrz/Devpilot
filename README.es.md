@@ -14,7 +14,7 @@ DevPilot responde con tres capacidades:
 | **Controlar** | ¿Qué va a llegar a mi repositorio? | El modelo nunca tiene permisos de escritura. Solo puede *proponer*. Una acción solo ocurre cuando una persona aprueba su contenido exacto. |
 | **Demostrar** | ¿Es bueno este agente con *mi* código? | Evaluaciones reproducibles sobre tus propios repositorios, para elegir una versión del agente o un modelo con pruebas y no con una demo. |
 
-> **Estado:** fase temprana y en desarrollo activo. **Observar** funciona hoy de extremo a extremo, con un agente de revisión de código que se ejecuta sobre un proveedor con guion o sobre un modelo local real, con pull requests de ejemplo o reales leídos de GitHub. **Controlar** y **Demostrar** están diseñados pero aún no construidos; consulta [Qué funciona hoy](#qué-funciona-hoy). DevPilot es un nombre provisional.
+> **Estado:** fase temprana y en desarrollo activo. Las tres capacidades funcionan de extremo a extremo en local. **Observar**: un agente de revisión de código se ejecuta sobre un proveedor con guion o sobre un modelo local real, con pull requests de ejemplo o reales leídos de GitHub. **Controlar**: una persona aprueba el texto exacto de la revisión antes de publicarla. **Demostrar**: una batería de evaluación puntúa a un revisor contra una hoja de respuestas. Consulta [Qué funciona hoy](#qué-funciona-hoy). DevPilot es un nombre provisional.
 
 ---
 
@@ -68,7 +68,8 @@ El modelo listó los ficheros, leyó cada diff y envió un hallazgo válido: fal
 | Inspector en directo (SSE con reanudación), lista de ejecuciones, interfaz en inglés y español | Funciona |
 | Inicio de sesión con GitHub; pull requests leídos con una GitHub App de tokens con alcance reducido; webhooks firmados; un workspace por usuario | Funciona contra una GitHub App real |
 | **Controlar:** los hallazgos se convierten en una revisión propuesta; bandeja de aprobaciones; aprobación ligada al hash del contenido exacto, de un solo uso y con caducidad de 10 minutos; publicación efectivamente única | Construido y probado contra un GitHub simulado; falta la primera publicación en un pull request real |
-| **Demostrar:** conjuntos de evaluación (bugs sembrados, correcciones históricas, etiquetas humanas), comparación de versiones del agente y de modelos | Diseñado (Slice 4) |
+| **Demostrar:** Eval Lab; una batería de pull requests de ejemplo con fallos sembrados y hoja de respuestas, puntuada por código (archivo y línea), cada caso es una ejecución inspeccionable, resultados comparables entre revisores y versiones del agente | Funciona: 3 casos, 5 fallos sembrados ([ADR-0012](docs/adr/0012-eval-lab.md)) |
+| **Demostrar, siguiente paso:** correcciones históricas y etiquetas humanas como casos, coste por caso, puerta de regresión en CI | Diseñado |
 | Anthropic como proveedor alojado, con presupuestos por ejecución y diarios | Diseñado, a la espera de definir un presupuesto |
 
 Sin una GitHub App configurada, DevPilot funciona en **modo local**: sin inicio de sesión, y las revisiones usan los pull requests de ejemplo ficticios de [`fixtures/prs/`](fixtures/prs/), que la interfaz marca como ejemplos. Con una App, inicias sesión con GitHub y revisas pull requests de los repositorios donde la instalaste ([guía de configuración](docs/github-app.md)).
@@ -178,7 +179,7 @@ scripts/         PostgreSQL portable para Windows
 1. **Slice 1: ejecución local** (hecho): agente, cola, validación e inspector en directo, sobre PR de ejemplo.
 2. **Slice 2: GitHub** (hecho): GitHub App con tokens de alcance reducido; inicio de sesión sin guardar tokens de GitHub; un workspace por usuario; webhooks firmados.
 3. **Slice 3: Controlar** (construido): los hallazgos se convierten en una revisión propuesta, que se aprueba contra el hash de su contenido exacto y se publica una sola vez ([ADR-0011](docs/adr/0011-gate-approvals-and-publishing.md)).
-4. **Slice 4: Demostrar.** Conjuntos de evaluación y un informe que compara versiones del agente y modelos en precisión, exhaustividad, coste y latencia.
+4. **Slice 4: Demostrar** (construido): el Eval Lab puntúa a un revisor contra una hoja de respuestas, con código, y cada caso se puede inspeccionar ([ADR-0012](docs/adr/0012-eval-lab.md)). Primera medición: `qwen3:8b` encontró **0 de 5** fallos sembrados; el revisor de guion encuentra 2 de 5 por construcción.
 
 Más adelante: DevPilot como servidor MCP de solo lectura, para que un agente en tu editor pueda preguntar "¿qué encontró la revisión de este PR?".
 

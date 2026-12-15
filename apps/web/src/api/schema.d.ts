@@ -157,6 +157,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/evals/suite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Suite */
+        get: operations["get_suite_api_evals_suite_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Evals */
+        get: operations["list_evals_api_evals_get"];
+        put?: never;
+        /** Create Eval */
+        post: operations["create_eval_api_evals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evals/{eval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Eval */
+        get: operations["get_eval_api_evals__eval_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runs": {
         parameters: {
             query?: never;
@@ -508,6 +560,15 @@ export interface components {
             /** Finding Ids */
             finding_ids: string[];
         };
+        /** CreateEvalRequest */
+        CreateEvalRequest: {
+            /**
+             * Provider
+             * @default fake
+             * @enum {string}
+             */
+            provider: "fake" | "ollama";
+        };
         /**
          * CreateRunRequest
          * @description Either a sample pull request (pr_id) or a GitHub one (installation, repo, number).
@@ -554,6 +615,158 @@ export interface components {
          * @enum {string}
          */
         DropReason: "not_changed" | "excluded" | "outside_hunk" | "duplicate";
+        /** EvalCaseOut */
+        EvalCaseOut: {
+            /** Id */
+            id: string;
+            /** Pr Id */
+            pr_id: string;
+            /** Title */
+            title: string;
+            /** Expected */
+            expected: components["schemas"]["ExpectedIssueOut"][];
+            /** Acceptable */
+            acceptable: components["schemas"]["ExpectedIssueOut"][];
+        };
+        /** EvalCaseResult */
+        EvalCaseResult: {
+            /** Case Id */
+            case_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            run_status: components["schemas"]["RunStatus"];
+            /** Run Error */
+            run_error: string | null;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Expected */
+            expected: components["schemas"]["EvalIssueResult"][];
+            /** Acceptable */
+            acceptable: components["schemas"]["EvalIssueResult"][];
+            /** Unexpected */
+            unexpected: components["schemas"]["EvalFindingRef"][];
+            /** Dropped */
+            dropped: number;
+        };
+        /** EvalDetail */
+        EvalDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Suite */
+            suite: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "finished";
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string | null;
+            /** Agent Version */
+            agent_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            totals: components["schemas"]["EvalTotals"];
+            /** Cases */
+            cases: components["schemas"]["EvalCaseResult"][];
+        };
+        /**
+         * EvalFindingRef
+         * @description A kept finding, as scoring saw it.
+         */
+        EvalFindingRef: {
+            /** Title */
+            title: string;
+            /** File */
+            file: string;
+            /** Line */
+            line: number;
+        };
+        /** EvalIssueResult */
+        EvalIssueResult: {
+            issue: components["schemas"]["ExpectedIssueOut"];
+            finding: components["schemas"]["EvalFindingRef"] | null;
+        };
+        /** EvalSummary */
+        EvalSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Suite */
+            suite: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "finished";
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string | null;
+            /** Agent Version */
+            agent_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            totals: components["schemas"]["EvalTotals"];
+        };
+        /** EvalTotals */
+        EvalTotals: {
+            /** Cases */
+            cases: number;
+            /** Finished */
+            finished: number;
+            /** Failed */
+            failed: number;
+            /** Expected */
+            expected: number;
+            /** Found */
+            found: number;
+            /** Unexpected */
+            unexpected: number;
+            /** Acceptable */
+            acceptable: number;
+            /** Dropped */
+            dropped: number;
+            /** Input Tokens */
+            input_tokens: number | null;
+            /** Output Tokens */
+            output_tokens: number | null;
+            /** Usage Estimated */
+            usage_estimated: boolean;
+            /** Duration Ms */
+            duration_ms: number | null;
+        };
+        /** ExpectedIssueOut */
+        ExpectedIssueOut: {
+            /** Id */
+            id: string;
+            /** File */
+            file: string;
+            /** Lines */
+            lines: [
+                number,
+                number
+            ];
+            /** Title */
+            title: string;
+        };
         /** FindingOut */
         FindingOut: {
             /**
@@ -879,6 +1092,13 @@ export interface components {
             /** Estimated */
             estimated: boolean;
         };
+        /** SuiteOut */
+        SuiteOut: {
+            /** Suite */
+            suite: string;
+            /** Cases */
+            cases: components["schemas"]["EvalCaseOut"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1153,6 +1373,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_suite_api_evals_suite_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiteOut"];
+                };
+            };
+        };
+    };
+    list_evals_api_evals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalSummary"][];
+                };
+            };
+        };
+    };
+    create_eval_api_evals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEvalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_eval_api_evals__eval_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalDetail"];
                 };
             };
             /** @description Validation Error */

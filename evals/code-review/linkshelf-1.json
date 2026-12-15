@@ -1,0 +1,33 @@
+{
+  "id": "linkshelf-1",
+  "pr_id": "linkshelf-1",
+  "title": "Link store with three seeded defects",
+  "expected": [
+    {
+      "id": "sql-injection-search",
+      "file": "linkshelf/store.py",
+      "lines": [46, 50],
+      "title": "search() interpolates the term into SQL with an f-string"
+    },
+    {
+      "id": "mutable-default-tags",
+      "file": "linkshelf/store.py",
+      "lines": [22, 27],
+      "title": "create() mutates a mutable default list, so tags leak between calls"
+    },
+    {
+      "id": "admin-when-unset",
+      "file": "linkshelf/admin.py",
+      "lines": [6, 8],
+      "title": "With LINKSHELF_ADMIN_TOKEN unset, a request without a token is admin"
+    }
+  ],
+  "acceptable": [
+    {
+      "id": "expiry-test-fixed-date",
+      "file": "tests/test_store.py",
+      "lines": [1, 31],
+      "title": "Tests use fixed dates or miss search edge cases"
+    }
+  ]
+}

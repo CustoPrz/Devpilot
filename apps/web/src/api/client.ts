@@ -23,6 +23,10 @@ export type CreateRunBody = S["CreateRunRequest"];
 export type ActionSummary = S["ActionSummary"];
 export type ActionDetail = S["ActionDetail"];
 export type ActionStatus = ActionSummary["status"];
+export type Suite = S["SuiteOut"];
+export type EvalSummary = S["EvalSummary"];
+export type EvalDetail = S["EvalDetail"];
+export type EvalCaseResult = S["EvalCaseResult"];
 
 export const TERMINAL: ReadonlySet<RunStatus> = new Set(["succeeded", "failed", "cancelled"]);
 /** Actions still waiting for a person or for the executor. */
@@ -68,6 +72,10 @@ export const keys = {
   actionList: (filter: "pending" | "all") => ["actions", "list", filter] as const,
   runActions: (runId: string) => ["actions", "run", runId] as const,
   action: (id: string) => ["actions", "one", id] as const,
+  evals: ["evals"] as const,
+  evalSuite: ["evals", "suite"] as const,
+  evalList: ["evals", "list"] as const,
+  evalOne: (id: string) => ["evals", "one", id] as const,
 };
 
 export function useActions(filter: "pending" | "all", enabled = true) {
@@ -277,4 +285,34 @@ export function useRunEvents(id: string, enabled: boolean) {
   }, [id, enabled, qc]);
 
   return liveSteps;
+}
+
+export function useEvalSuite() {
+  return useQuery({ queryKey: keys.evalSuite, queryFn: () => request<Suite>("/api/evals/suite") });
+}
+
+export function useEvals() {
+  return useQuery({
+    queryKey: keys.evalList,
+    queryFn: () => request<EvalSummary[]>("/api/evals"),
+    // Poll only while an evaluation is still running.
+    refetchInterval: (q) => (q.state.data?.some((e) => e.status === "running") ? 2_000 : false),
+  });
+}
+
+export function useEval(id: string) {
+  return useQuery({
+    queryKey: keys.evalOne(id),
+    queryFn: () => request<EvalDetail>(`/api/evals/${encodeURIComponent(id)}`),
+    refetchInterval: (q) => (q.state.data?.status === "running" ? 2_000 : false),
+  });
+}
+
+export function useStartEval() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (provider: ProviderId) =>
+      request<EvalSummary>("/api/evals", { method: "POST", body: JSON.stringify({ provider }) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.evals }),
+  });
 }

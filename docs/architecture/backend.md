@@ -36,6 +36,10 @@ src/devpilot/
     service.py     propose, approve (hash must match), reject; one open proposal per run
     executor.py    consume approval once → check head → find marker → post with write token
     models.py      ProposedAction, Approval (single use), ActionEvent (audit trail)
+  evals/
+    cases.py       suite loader: fixture PR + answer key (expected and acceptable issues)
+    score.py       pure, one-to-one matching of kept findings to issues by file and line
+    models.py      EvalRun (frozen copy of the cases); its review runs link back by eval_run_id
   runs/
     domain.py      pure state machine (no I/O): statuses, allowed edges, cancel rules
     models.py      Workspace, Run, RunEvent (append-only, per-run gap-free seq)
@@ -44,7 +48,7 @@ src/devpilot/
     models.py      Job table with partial indexes
     queue.py       enqueue / claim / heartbeat / complete / fail / reap_expired
 ```
-Modules are organised **by domain** (runs, jobs, auth, github, llm, agents, actions; later evals). Inside a module, `domain` holds pure rules that are trivially unit-testable, `service` holds use cases, and `models` holds persistence. There are no repository interfaces over SQLAlchemy: they would add indirection without a second implementation. Ports and adapters appear only where substitution is real (LLM provider, GitHub client).
+Modules are organised **by domain** (runs, jobs, auth, github, llm, agents, actions, evals). Inside a module, `domain` holds pure rules that are trivially unit-testable, `service` holds use cases, and `models` holds persistence. There are no repository interfaces over SQLAlchemy: they would add indirection without a second implementation. Ports and adapters appear only where substitution is real (LLM provider, GitHub client).
 
 ## Key mechanisms
 
@@ -94,3 +98,7 @@ SQLite and mocks are not used for database behaviour: `SKIP LOCKED`, JSONB, enum
 17. Why is "single use" enforced with a conditional UPDATE instead of reading the row and then writing it?
 18. Why does the executor refuse to post when the pull request head moved, even though GitHub would accept it?
 19. Why is the review rendered by code from findings instead of letting the model write the comment?
+20. Why is an evaluation scored by matching file and line instead of asking a model whether a finding is right? What does each approach miss?
+21. Why are scores computed when the result is read rather than stored? What would a stored score have to stay consistent with?
+22. Why does an evaluation run each case as an ordinary review run instead of in a separate test harness?
+23. A finding is not on the answer key. Why does DevPilot call it "unexpected" and not "false positive"?

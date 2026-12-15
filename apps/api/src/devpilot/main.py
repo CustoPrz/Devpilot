@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from devpilot.api import actions, auth, github, providers, runs, sources
+from devpilot.api import actions, auth, evals, github, providers, runs, sources
 from devpilot.api.deps import ensure_local_workspace
 from devpilot.config import Settings, get_settings
 from devpilot.db import make_engine, make_sessionmaker
@@ -67,6 +67,7 @@ def create_app(
 
     app.include_router(auth.router)
     app.include_router(actions.router)
+    app.include_router(evals.router)
     app.include_router(runs.router)
     app.include_router(sources.router)
     app.include_router(providers.router)

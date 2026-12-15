@@ -23,6 +23,7 @@ from devpilot.actions import models as _actions  # noqa: F401
 from devpilot.auth import models as _auth  # noqa: F401
 from devpilot.config import get_settings
 from devpilot.db import Base
+from devpilot.evals import models as _evals  # noqa: F401
 from devpilot.github import models as _github  # noqa: F401
 from devpilot.jobs import models as _jobs  # noqa: F401  (register tables)
 from devpilot.reviews import models as _reviews  # noqa: F401

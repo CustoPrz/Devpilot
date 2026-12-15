@@ -99,6 +99,9 @@ export function AppShell() {
             </>
           ) : null}
         </Link>
+        <Link to="/evals" className={styles.item} activeProps={{ "aria-current": "page" }}>
+          {t("nav.evals")}
+        </Link>
         <div className={styles.foot}>
           {user ? (
             <div className={styles.user}>

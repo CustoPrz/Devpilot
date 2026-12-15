@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     # through Ollama is enabled by setting ollama_model (ADR-0009). Paid providers stay off
     # until a budget is defined (ADR-0005).
     fixtures_dir: Path = Path(__file__).resolve().parents[4] / "fixtures" / "prs"
+    evals_dir: Path = Path(__file__).resolve().parents[4] / "evals"
     fake_latency_seconds: float = 0.8  # makes live progress visible in development
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str | None = None  # e.g. "qwen3:8b"; None disables the local provider

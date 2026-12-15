@@ -1,0 +1,27 @@
+{
+  "id": "payments-api-87",
+  "pr_id": "payments-api-87",
+  "title": "Webhook rate limiting with two seeded defects",
+  "expected": [
+    {
+      "id": "spoofable-client-key",
+      "file": "app/webhooks/ratelimit.py",
+      "lines": [11, 13],
+      "title": "The rate-limit key trusts a client-supplied X-Forwarded-For header"
+    },
+    {
+      "id": "non-atomic-expiry",
+      "file": "app/webhooks/ratelimit.py",
+      "lines": [17, 20],
+      "title": "INCR and EXPIRE are separate calls, so a counter can be left without a TTL"
+    }
+  ],
+  "acceptable": [
+    {
+      "id": "missing-retry-after",
+      "file": "app/main.py",
+      "lines": [12, 13],
+      "title": "The 429 response has no Retry-After header"
+    }
+  ]
+}

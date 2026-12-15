@@ -115,7 +115,7 @@ async def list_runs(
             (
                 await s.execute(
                     select(Run)
-                    .where(Run.workspace_id == workspace_id)
+                    .where(Run.workspace_id == workspace_id, Run.eval_run_id.is_(None))
                     .order_by(Run.created_at.desc())
                     .limit(100)
                 )

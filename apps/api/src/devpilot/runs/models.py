@@ -21,6 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from devpilot.auth import models as _auth  # noqa: F401  (users table for the owner FK)
 from devpilot.db import Base, Timestamps, UUIDPk
+from devpilot.evals import models as _evals  # noqa: F401  (eval_runs table for the FK)
 from devpilot.runs.domain import RunStatus
 
 
@@ -58,6 +59,10 @@ class Run(UUIDPk, Timestamps, Base):
     input_tokens: Mapped[int | None] = mapped_column(Integer)
     output_tokens: Mapped[int | None] = mapped_column(Integer)
     usage_estimated: Mapped[bool | None] = mapped_column(Boolean)
+    # Set when the run is one case of an evaluation (Eval Lab); such runs stay out of Runs.
+    eval_run_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("eval_runs.id", ondelete="CASCADE"), index=True
+    )
     # Monotonic counter for this run's events; bumped in the same transaction as the event insert.
     last_event_seq: Mapped[int] = mapped_column(Integer, default=0)
 
