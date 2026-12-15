@@ -1,0 +1,22 @@
+.status { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.mark { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; align-self: center; }
+
+.queued { color: var(--text-secondary); }
+.queued .mark { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+.running, .cancelling { color: var(--text-primary); }
+.running .mark { animation: pulse 1.4s var(--ease) infinite; }
+
+.succeeded { color: var(--state-ok); }
+
+/* System failure: ink plus a cross mark, never red (red means "your decision"). */
+.failed { color: var(--state-error); font-weight: 700; }
+.failed .mark { width: 9px; height: 9px; border-radius: 0; background:
+  linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%),
+  linear-gradient(-45deg, transparent 42%, currentColor 42% 58%, transparent 58%); }
+
+.cancelled { color: var(--text-tertiary); }
+.cancelled .mark { border-radius: 1px; height: 2px; width: 8px; }
+
+@keyframes pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .running .mark { animation: none; } }

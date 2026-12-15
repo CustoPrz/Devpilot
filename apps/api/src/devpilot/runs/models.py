@@ -6,6 +6,7 @@ from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     DateTime,
     Enum,
     ForeignKey,
@@ -42,6 +43,16 @@ class Run(UUIDPk, Timestamps, Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error: Mapped[str | None] = mapped_column(Text)
+    # What ran, so results can be compared across agent versions and providers.
+    agent_version: Mapped[str | None] = mapped_column(String(64))
+    provider: Mapped[str | None] = mapped_column(String(64))
+    model: Mapped[str | None] = mapped_column(String(120))
+    # The exact pull request content the run saw (excluded files carry no content).
+    snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    summary: Mapped[str | None] = mapped_column(Text)
+    input_tokens: Mapped[int | None] = mapped_column(Integer)
+    output_tokens: Mapped[int | None] = mapped_column(Integer)
+    usage_estimated: Mapped[bool | None] = mapped_column(Boolean)
     # Monotonic counter for this run's events; bumped in the same transaction as the event insert.
     last_event_seq: Mapped[int] = mapped_column(Integer, default=0)
 

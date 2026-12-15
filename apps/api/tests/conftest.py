@@ -69,5 +69,5 @@ async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
 @pytest.fixture
 async def sessions(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
     async with engine.begin() as conn:
-        await conn.execute(text("TRUNCATE jobs, run_events, runs, workspaces CASCADE"))
+        await conn.execute(text("TRUNCATE jobs, findings, run_events, runs, workspaces CASCADE"))
     return make_sessionmaker(engine)

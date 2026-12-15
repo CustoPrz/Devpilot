@@ -30,3 +30,8 @@ Thumbs.db
 
 # browser automation artefacts
 .playwright-mcp/
+# generated API contract (input to apps/web/src/api/schema.d.ts)
+apps/web/openapi.json
+
+# fixture with a deliberately fake secret: tests prove it is excluded before any model sees it
+!fixtures/prs/payments-api-87/head/deploy/.env.staging

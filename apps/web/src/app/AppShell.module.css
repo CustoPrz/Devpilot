@@ -1,0 +1,79 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--nav-w) minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-5) var(--space-3);
+  border-right: var(--border);
+  background: var(--surface-app);
+}
+
+.brand {
+  font: var(--text-heading);
+  font-size: 15px;
+  padding: 0 var(--space-2) var(--space-5);
+  letter-spacing: -0.01em;
+}
+
+.item {
+  display: block;
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background-color var(--dur-press) var(--ease), color var(--dur-press) var(--ease);
+}
+.item:hover { color: var(--text-primary); background: var(--surface-hover); }
+.item[aria-current="page"] {
+  background: var(--surface-pane);
+  color: var(--text-primary);
+  box-shadow: inset 2px 0 0 var(--text-primary);
+}
+
+.foot {
+  margin-top: auto;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  font: var(--text-small);
+  color: var(--text-tertiary);
+}
+
+.lang {
+  display: flex;
+  gap: var(--space-1);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.lang button {
+  border: 1px solid transparent;
+  background: none;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  color: var(--text-tertiary);
+  font: var(--text-small);
+}
+.lang button:hover { color: var(--text-primary); }
+.lang button[aria-pressed="true"] { border-color: var(--line-control); color: var(--text-primary); }
+
+.main { min-width: 0; }
+
+@media (max-width: 767px) {
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .nav {
+    position: static; height: auto; flex-direction: row; align-items: center;
+    border-right: 0; border-bottom: var(--border); padding: var(--space-2) var(--space-3);
+  }
+  .brand { padding: 0 var(--space-3) 0 0; }
+  .foot { margin: 0 0 0 auto; padding: 0; grid-auto-flow: column; align-items: center; }
+  .foot > span { display: none; }
+}

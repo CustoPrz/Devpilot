@@ -15,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 devpilot-worker = "devpilot.worker:main"
+devpilot-openapi = "devpilot.openapi:main"
 
 [build-system]
 requires = ["hatchling"]

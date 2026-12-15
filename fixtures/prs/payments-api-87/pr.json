@@ -1,0 +1,12 @@
+{
+  "id": "payments-api-87",
+  "repo": "sample-org/payments-api",
+  "number": 87,
+  "title": "Add rate limiting to webhook endpoint",
+  "author": "lmartin",
+  "base_ref": "main",
+  "head_ref": "feat/webhook-ratelimit",
+  "base_sha": "a1c4e09",
+  "head_sha": "3e7b9d1",
+  "description": "Limits each client to 120 webhook deliveries per minute using a Redis counter."
+}

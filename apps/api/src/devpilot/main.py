@@ -7,8 +7,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from devpilot.api import runs, sources
+from devpilot.api.deps import ensure_default_workspace
 from devpilot.config import Settings, get_settings
 from devpilot.db import make_engine, make_sessionmaker
+from devpilot.sources.fixture import FixtureSource
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -19,10 +22,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = make_engine(str(settings.database_url))
         app.state.engine = engine
         app.state.sessions = make_sessionmaker(engine)
+        app.state.source = FixtureSource(settings.fixtures_dir)
+        try:
+            app.state.workspace_id = await ensure_default_workspace(app.state.sessions)
+        except Exception:
+            app.state.workspace_id = None  # database down: /health reports it, routes fail
         yield
         await engine.dispose()
 
     app = FastAPI(title="DevPilot API", version="0.1.0", lifespan=lifespan)
+    app.include_router(runs.router)
+    app.include_router(sources.router)
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> JSONResponse:

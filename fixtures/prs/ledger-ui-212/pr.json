@@ -1,0 +1,12 @@
+{
+  "id": "ledger-ui-212",
+  "repo": "sample-org/ledger-ui",
+  "number": 212,
+  "title": "Document local setup steps",
+  "author": "aokafor",
+  "base_ref": "main",
+  "head_ref": "docs/setup",
+  "base_sha": "77d0b2e",
+  "head_sha": "c19f4a8",
+  "description": "Adds the missing install and run instructions to the README."
+}

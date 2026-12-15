@@ -22,6 +22,7 @@ if config.config_file_name is not None:
 from devpilot.config import get_settings
 from devpilot.db import Base
 from devpilot.jobs import models as _jobs  # noqa: F401  (register tables)
+from devpilot.reviews import models as _reviews  # noqa: F401
 from devpilot.runs import models as _runs  # noqa: F401
 
 target_metadata = Base.metadata

@@ -1,0 +1,58 @@
+.ledger { list-style: none; margin: 0; padding: 0; }
+
+.step { position: relative; }
+.step::before {
+  /* "Ink settles": the leading bar of a live-arrived step fades from machine blue to rule. */
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: transparent;
+}
+.settle::before { animation: settle var(--dur-settle) var(--ease) forwards; }
+@keyframes settle { from { background: var(--machine); } to { background: var(--line-divider); } }
+
+.row {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: baseline;
+  width: 100%;
+  padding: 7px var(--space-5) 9px;
+}
+.row:hover { background: var(--surface-hover); }
+.row:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.row[aria-expanded="true"] { background: var(--surface-pane); }
+
+.n { font: var(--text-code); line-height: inherit; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.name { min-width: 0; overflow-wrap: anywhere; }
+.name code { font: var(--text-code); line-height: inherit; font-size: 12.5px; }
+.kind { display: block; font: var(--text-small); color: var(--text-tertiary); }
+.model .kind { color: var(--machine); }
+
+.dur { font: var(--text-code); line-height: inherit; color: var(--text-tertiary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.rule {
+  position: absolute;
+  left: calc(var(--space-5) + 24px + var(--space-2));
+  bottom: 3px;
+  height: 2px;
+  max-width: calc(100% - 2 * var(--space-5) - 24px - var(--space-2));
+  background: var(--text-tertiary);
+  border-radius: 1px;
+  transition: width var(--dur-expand) var(--ease);
+}
+.model .rule { background: var(--machine); }
+
+.detail {
+  padding: var(--space-1) var(--space-5) var(--space-3) calc(var(--space-5) + 24px + var(--space-2));
+  background: var(--surface-pane);
+  font: var(--text-small);
+}
+.detail h4 { margin: var(--space-2) 0 var(--space-1); font: var(--text-small); font-weight: 700; color: var(--text-secondary); }
+.pairs { margin: 0; display: grid; gap: 2px; }
+.pair { display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); gap: var(--space-3); }
+.pair dt { color: var(--text-tertiary); }
+.pair dd { margin: 0; font: var(--text-code); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; font-variant-ligatures: none; }
+.json { margin: 0; white-space: pre-wrap; font: inherit; max-height: 220px; overflow: auto; }
+.none, .usage { margin: 0; color: var(--text-secondary); }

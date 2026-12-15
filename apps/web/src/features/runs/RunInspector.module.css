@@ -1,0 +1,57 @@
+.pad { padding: var(--space-6); }
+
+.head {
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border-bottom: var(--border);
+  background: var(--surface-pane);
+}
+.crumb { font: var(--text-small); color: var(--text-secondary); }
+.crumb a { color: inherit; }
+.titleRow { min-height: 36px; display: flex; gap: var(--space-4); align-items: flex-start; justify-content: space-between; margin: var(--space-1) 0 var(--space-3); }
+.title { margin: 0; font: var(--text-title); letter-spacing: var(--tracking-title); overflow-wrap: anywhere; }
+.inlineError { margin: 0 0 var(--space-2); font-weight: 700; }
+
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: 0; }
+.facts > div { display: flex; gap: var(--space-2); align-items: baseline; }
+.facts dt { font: var(--text-small); color: var(--text-tertiary); }
+.facts dd { margin: 0; font: var(--text-small); font-size: 13px; }
+.hash, .mono { font: var(--text-code); font-size: 12px; line-height: inherit; color: var(--text-secondary); font-variant-ligatures: none; }
+
+.body {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  min-height: calc(100vh - 140px);
+}
+.steps { border-right: var(--border); padding: var(--space-4) 0 var(--space-8); }
+.main { padding: var(--space-4) var(--space-6) var(--space-12); display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.sectionTitle { margin: 0; font: var(--text-small); font-weight: 700; color: var(--text-secondary); }
+.steps .sectionTitle { padding: 0 var(--space-5) var(--space-2); }
+.note { margin: 0; padding: 0 var(--space-5); color: var(--text-secondary); font: var(--text-small); max-width: var(--measure-prose); }
+.main .note { padding: 0; }
+
+.summary {
+  border-left: var(--emphasis-bar) solid var(--machine);
+  padding: 2px 0 2px var(--space-3);
+  max-width: var(--measure-prose);
+}
+.summaryLabel { font: var(--text-small); color: var(--machine); }
+.summary p { margin: 2px 0 0; }
+
+.dropped { font: var(--text-small); color: var(--text-secondary); max-width: 780px; }
+.dropped h3 { margin: 0 0 var(--space-1); font: var(--text-small); font-weight: 700; }
+.dropped ul { margin: 0; padding-left: var(--space-4); }
+.dropped s { color: var(--text-tertiary); }
+.dropped code { font: var(--text-code); font-size: 0.92em; line-height: inherit; font-variant-ligatures: none; }
+
+/* Between 1280 and 1440 the steps give up width so the marked code stays readable. */
+@media (max-width: 1439px) {
+  .body { grid-template-columns: 260px minmax(0, 1fr); }
+}
+@media (max-width: 1023px) {
+  .body { grid-template-columns: 1fr; }
+  .steps { border-right: 0; border-top: var(--border); order: 2; }
+}
+@media (max-width: 767px) {
+  .head, .main { padding-left: var(--space-4); padding-right: var(--space-4); }
+  .titleRow { flex-direction: column; }
+}

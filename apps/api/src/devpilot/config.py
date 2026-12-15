@@ -1,6 +1,7 @@
 """Runtime configuration, read from environment variables (and an optional .env file)."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -16,6 +17,11 @@ class Settings(BaseSettings):
     # Job queue
     job_lease_seconds: int = 60
     job_poll_interval_seconds: float = 1.0
+
+    # Sources and providers (ADR-0005: only the fake provider exists until a budget is set)
+    fixtures_dir: Path = Path(__file__).resolve().parents[4] / "fixtures" / "prs"
+    llm_provider: str = "fake"
+    fake_latency_seconds: float = 0.8  # makes live progress visible in development
 
 
 @lru_cache
