@@ -17,8 +17,7 @@
 }
 
 .brand {
-  font: var(--text-heading);
-  font-size: 15px;
+  font: var(--text-brand);
   padding: 0 var(--space-2) var(--space-5);
   letter-spacing: -0.01em;
 }
@@ -32,6 +31,8 @@
   transition: background-color var(--dur-press) var(--ease), color var(--dur-press) var(--ease);
 }
 .item:hover { color: var(--text-primary); background: var(--surface-hover); }
+/* Pending decisions: human red, bold numerals (DESIGN.md "Navigation"). */
+.count { margin-left: var(--space-2); color: var(--human); font-weight: 700; font-variant-numeric: tabular-nums; }
 .item[aria-current="page"] {
   background: var(--surface-pane);
   color: var(--text-primary);
@@ -67,13 +68,48 @@
 
 .main { min-width: 0; }
 
+.gate { padding: var(--space-6); }
+
+.user {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.login {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.signOut {
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: var(--text-small);
+  color: var(--text-tertiary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 24px;
+}
+.signOut:hover { color: var(--text-primary); }
+.footError { margin: 0; }
+
 @media (max-width: 767px) {
-  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  /* Two rows on phones: brand and sections, then account and language. */
   .nav {
-    position: static; height: auto; flex-direction: row; align-items: center;
+    position: relative; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center;
+    row-gap: var(--space-1);
     border-right: 0; border-bottom: var(--border); padding: var(--space-2) var(--space-3);
   }
   .brand { padding: 0 var(--space-3) 0 0; }
   .foot { margin: 0 0 0 auto; padding: 0; grid-auto-flow: column; align-items: center; }
-  .foot > span { display: none; }
+  .item { white-space: nowrap; }
+  .workspace { display: none; }
+  .user { gap: var(--space-3); }
+  .login { display: none; }
+  .footError { position: absolute; top: 100%; right: var(--space-4); background: var(--surface-pane); padding: var(--space-1) var(--space-2); border: var(--border); }
 }

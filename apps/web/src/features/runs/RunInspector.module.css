@@ -9,7 +9,8 @@
 .crumb a { color: inherit; }
 .titleRow { min-height: 36px; display: flex; gap: var(--space-4); align-items: flex-start; justify-content: space-between; margin: var(--space-1) 0 var(--space-3); }
 .title { margin: 0; font: var(--text-title); letter-spacing: var(--tracking-title); overflow-wrap: anywhere; }
-.inlineError { margin: 0 0 var(--space-2); font-weight: 700; }
+.inlineError { margin: 0 0 var(--space-2); }
+.external { color: var(--text-primary); text-underline-offset: 2px; }
 
 .facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: 0; }
 .facts > div { display: flex; gap: var(--space-2); align-items: baseline; }

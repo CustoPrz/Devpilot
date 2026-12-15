@@ -1,0 +1,56 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--surface-app);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-6);
+}
+
+.brand {
+  font: var(--text-brand);
+  letter-spacing: -0.01em;
+}
+
+/* One sheet of paper on the desk, not a hero: the page has a single job. */
+.card {
+  align-self: start;
+  justify-self: center;
+  width: min(460px, calc(100% - 2 * var(--space-4)));
+  margin-top: 12vh;
+  padding: var(--space-6);
+  background: var(--surface-pane);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  margin: 0 0 var(--space-3);
+  font: var(--text-title);
+}
+
+.body {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  max-width: var(--measure-prose);
+}
+
+.facts {
+  margin: 0 0 var(--space-5);
+  padding-left: var(--space-4);
+  color: var(--text-secondary);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.error { margin: 0 0 var(--space-4); }
+
+@media (max-width: 767px) {
+  .top { padding: var(--space-3) var(--space-4); }
+  .card { margin-top: var(--space-6); padding: var(--space-5); }
+}

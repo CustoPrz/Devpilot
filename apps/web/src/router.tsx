@@ -1,7 +1,9 @@
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 
 import { AppShell } from "./app/AppShell";
+import { SignInPage, validateSignInSearch } from "./app/SignInPage";
 import { ErrorState } from "./components/States";
+import { ApprovalsPage } from "./features/approvals/ApprovalsPage";
 import { RunInspector } from "./features/runs/RunInspector";
 import { RunsPage } from "./features/runs/RunsPage";
 import { useT } from "./i18n";
@@ -26,6 +28,13 @@ const indexRoute = createRoute({
   },
 });
 
+export const signInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/signin",
+  component: SignInPage,
+  validateSearch: validateSignInSearch,
+});
+
 const runsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/runs", component: RunsPage });
 
 type InspectorSearch = { file?: string; finding?: string };
@@ -41,7 +50,19 @@ export const runRoute = createRoute({
   }),
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, runsRoute, runRoute]);
+type ApprovalsSearch = { filter?: "all"; id?: string };
+
+export const approvalsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/approvals",
+  component: ApprovalsPage,
+  validateSearch: (search: Record<string, unknown>): ApprovalsSearch => ({
+    ...(search.filter === "all" ? { filter: "all" as const } : {}),
+    ...(typeof search.id === "string" ? { id: search.id } : {}),
+  }),
+});
+
+const routeTree = rootRoute.addChildren([indexRoute, signInRoute, runsRoute, runRoute, approvalsRoute]);
 
 export const router = createRouter({ routeTree, defaultPreload: "intent", defaultErrorComponent: RouteError });
 

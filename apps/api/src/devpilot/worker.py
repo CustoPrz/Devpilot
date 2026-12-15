@@ -7,6 +7,8 @@ import socket
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
+from devpilot.actions.executor import handle_execute_action
+from devpilot.actions.service import EXECUTE_JOB
 from devpilot.config import get_settings
 from devpilot.db import make_engine, make_sessionmaker
 from devpilot.jobs import queue
@@ -17,7 +19,10 @@ from devpilot.runtime import WorkerContext
 log = logging.getLogger("devpilot.worker")
 
 Handler = Callable[[Job, WorkerContext], Awaitable[None]]
-HANDLERS: dict[str, Handler] = {JOB_KIND: handle_code_review}
+HANDLERS: dict[str, Handler] = {
+    JOB_KIND: handle_code_review,
+    EXECUTE_JOB: handle_execute_action,
+}
 
 
 class PermanentJobError(Exception):

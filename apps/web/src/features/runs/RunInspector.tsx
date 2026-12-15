@@ -4,10 +4,11 @@ import { useIntl } from "react-intl";
 
 import { ApiError, TERMINAL, useCancelRun, useRun, useRunEvents, type RunDetail } from "../../api/client";
 import { Button } from "../../components/Button";
-import { Empty, ErrorState, Loading } from "../../components/States";
+import { Empty, ErrorState, InlineError, Loading } from "../../components/States";
 import { Status } from "../../components/Status";
 import { useFormatDuration, useRichT, useT } from "../../i18n";
 import { runRoute } from "../../router";
+import { ProposeReview } from "../approvals/ProposeReview";
 import { ProofSheet } from "./ProofSheet";
 import { ReviewerTag } from "./Reviewer";
 import styles from "./RunInspector.module.css";
@@ -102,9 +103,7 @@ function Inspector({ run, live }: { run: RunDetail; live: ReadonlySet<string> })
           ) : null}
         </div>
         {cancel.isError ? (
-          <p className={styles.inlineError} role="alert">
-            {t("run.cancel.error")}
-          </p>
+          <InlineError className={styles.inlineError}>{t("run.cancel.error")}</InlineError>
         ) : null}
         <dl className={styles.facts}>
           <div>
@@ -113,6 +112,17 @@ function Inspector({ run, live }: { run: RunDetail; live: ReadonlySet<string> })
               <Status status={run.status} />
             </dd>
           </div>
+          {run.pr.url ? (
+            <div>
+              <dt>{t("run.fact.pullRequest")}</dt>
+              <dd>
+                <a href={run.pr.url} target="_blank" rel="noreferrer" className={styles.external}>
+                  {run.pr.repo} #{run.pr.number}
+                  <span className="visually-hidden"> {t("common.newTab")}</span>
+                </a>
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt>{t("run.fact.agent")}</dt>
             <dd>
@@ -179,7 +189,7 @@ function Inspector({ run, live }: { run: RunDetail; live: ReadonlySet<string> })
           {run.summary ? (
             <div className={styles.summary}>
               <span className={styles.summaryLabel}>{t("run.summary.label")}</span>
-              <p>{run.summary}</p>
+              <p lang={run.provider === "fake" ? "en" : undefined}>{run.summary}</p>
             </div>
           ) : null}
 
@@ -204,6 +214,8 @@ function Inspector({ run, live }: { run: RunDetail; live: ReadonlySet<string> })
               />
             </>
           )}
+
+          <ProposeReview run={run} labels={labels} />
 
           {dropped.length > 0 ? (
             <div className={styles.dropped}>

@@ -15,8 +15,18 @@ export type Hunk = S["Hunk"];
 export type FixturePullRequest = S["FixturePullRequest"];
 export type ProviderInfo = S["ProviderInfo"];
 export type ProviderId = ProviderInfo["id"];
+export type SessionInfo = S["SessionInfo"];
+export type Repo = S["Repo"];
+export type ReposResponse = S["ReposResponse"];
+export type PullRequestRef = S["PullRequestRef"];
+export type CreateRunBody = S["CreateRunRequest"];
+export type ActionSummary = S["ActionSummary"];
+export type ActionDetail = S["ActionDetail"];
+export type ActionStatus = ActionSummary["status"];
 
 export const TERMINAL: ReadonlySet<RunStatus> = new Set(["succeeded", "failed", "cancelled"]);
+/** Actions still waiting for a person or for the executor. */
+export const ACTION_OPEN: ReadonlySet<ActionStatus> = new Set(["proposed", "approved", "executing"]);
 
 export class ApiError extends Error {
   constructor(
@@ -42,6 +52,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(response.status, detail);
   }
+  if (response.status === 204) return null as T;
   return (await response.json()) as T;
 }
 
@@ -50,7 +61,126 @@ export const keys = {
   run: (id: string) => ["runs", id] as const,
   fixtures: ["sources", "fixtures"] as const,
   providers: ["providers"] as const,
+  session: ["session"] as const,
+  repos: ["github", "repos"] as const,
+  pulls: (installationId: number, repo: string) => ["github", "pulls", installationId, repo] as const,
+  actions: ["actions"] as const,
+  actionList: (filter: "pending" | "all") => ["actions", "list", filter] as const,
+  runActions: (runId: string) => ["actions", "run", runId] as const,
+  action: (id: string) => ["actions", "one", id] as const,
 };
+
+export function useActions(filter: "pending" | "all", enabled = true) {
+  return useQuery({
+    queryKey: keys.actionList(filter),
+    queryFn: () => request<ActionSummary[]>(`/api/actions?filter=${filter}`),
+    enabled,
+    // Executions finish in the background; keep the queue current while it is open.
+    refetchInterval: 5_000,
+  });
+}
+
+export function useRunActions(runId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.runActions(runId),
+    queryFn: () =>
+      request<ActionSummary[]>(`/api/actions?filter=all&run_id=${encodeURIComponent(runId)}`),
+    enabled,
+  });
+}
+
+export function useAction(id: string) {
+  const qc = useQueryClient();
+  const query = useQuery({
+    queryKey: keys.action(id),
+    queryFn: () => request<ActionDetail>(`/api/actions/${encodeURIComponent(id)}`),
+    // Poll only while the executor is working on it.
+    refetchInterval: (q) =>
+      q.state.data?.status === "approved" || q.state.data?.status === "executing" ? 1_000 : false,
+  });
+  // When the status moves (e.g. the executor finished), refresh the queue and the nav count.
+  const status = query.data?.status;
+  useEffect(() => {
+    if (!status) return;
+    // Patch the queues at once so the list never contradicts the open request, then refetch.
+    qc.setQueriesData<ActionSummary[]>({ queryKey: ["actions", "list"] }, (list) =>
+      list?.map((a) => (a.id === id && a.status !== status ? { ...a, status } : a)),
+    );
+    void qc.invalidateQueries({ queryKey: ["actions", "list"] });
+  }, [status, id, qc]);
+  return query;
+}
+
+export function useProposeReview(runId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (findingIds: string[]) =>
+      request<ActionDetail>(`/api/runs/${encodeURIComponent(runId)}/actions`, {
+        method: "POST",
+        body: JSON.stringify({ finding_ids: findingIds }),
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.actions }),
+  });
+}
+
+export function useDecideAction(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (decision: { approve: true; sha: string } | { approve: false }) =>
+      request<ActionDetail>(
+        `/api/actions/${encodeURIComponent(id)}/${decision.approve ? "approve" : "reject"}`,
+        {
+          method: "POST",
+          body: decision.approve ? JSON.stringify({ payload_sha256: decision.sha }) : "{}",
+        },
+      ),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.actions }),
+  });
+}
+
+export function useSession() {
+  return useQuery({
+    queryKey: keys.session,
+    queryFn: () => request<SessionInfo>("/api/session"),
+    staleTime: 60_000,
+  });
+}
+
+export function useLogout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => request<null>("/api/auth/logout", { method: "POST" }),
+    // Drop everything cached for the signed-out user, then re-check the session.
+    onSettled: () => {
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "session" });
+      void qc.invalidateQueries({ queryKey: keys.session });
+    },
+  });
+}
+
+export function useRepos(enabled: boolean) {
+  return useQuery({
+    queryKey: keys.repos,
+    queryFn: () => request<ReposResponse>("/api/github/repos"),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function usePulls(installationId: number | null, repo: string | null, enabled = true) {
+  return useQuery({
+    queryKey: keys.pulls(installationId ?? 0, repo ?? ""),
+    queryFn: () =>
+      request<PullRequestRef[]>(
+        `/api/github/pulls?${new URLSearchParams({
+          installation_id: String(installationId),
+          repo: repo ?? "",
+        }).toString()}`,
+      ),
+    enabled: enabled && installationId !== null && !!repo,
+    staleTime: 30_000,
+  });
+}
 
 export function useFixtures() {
   return useQuery({
@@ -89,11 +219,8 @@ export function useRun(id: string) {
 export function useCreateRun() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ prId, provider }: { prId: string; provider: ProviderId }) =>
-      request<RunSummary>("/api/runs", {
-        method: "POST",
-        body: JSON.stringify({ pr_id: prId, provider }),
-      }),
+    mutationFn: (body: CreateRunBody) =>
+      request<RunSummary>("/api/runs", { method: "POST", body: JSON.stringify(body) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.runs }),
   });
 }

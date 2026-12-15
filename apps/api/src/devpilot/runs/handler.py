@@ -9,6 +9,7 @@ Idempotency under at-least-once delivery:
 """
 
 import logging
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -16,6 +17,7 @@ from sqlalchemy import select
 from devpilot.agents.code_review.agent import AGENT_NAME, AgentError, agent_version, run_review
 from devpilot.agents.code_review.validate import validate_findings
 from devpilot.agents.recorder import RunCancelledError
+from devpilot.github.client import GitHubError, GitHubNotFoundError
 from devpilot.jobs.models import Job
 from devpilot.llm.types import ProviderError
 from devpilot.reviews.models import Finding
@@ -25,6 +27,7 @@ from devpilot.runs.models import Run
 from devpilot.runs.recorder import DbRecorder
 from devpilot.runtime import DEFAULT_PROVIDER, WorkerContext
 from devpilot.sources.fixture import UnknownPullRequestError
+from devpilot.sources.models import PullRequestSnapshot
 
 log = logging.getLogger("devpilot.runs")
 JOB_KIND = "code_review"
@@ -46,11 +49,9 @@ async def handle_code_review(job: Job, ctx: WorkerContext) -> None:
         if job.attempts < job.max_attempts:
             raise  # transient: the queue retries, and the next attempt restarts the run
         log.exception("run %s failed on its last attempt", run_id)
-        message = (
-            str(exc)
-            if isinstance(exc, ProviderError)
-            else (f"Unexpected error: {type(exc).__name__}")
-        )
+        # Messages of our own external-service errors are written for users; others are not.
+        external = isinstance(exc, ProviderError | GitHubError)
+        message = str(exc) if external else f"Unexpected error: {type(exc).__name__}"
         await _finish_failed(ctx, run_id, message)
 
 
@@ -72,18 +73,19 @@ async def _start(ctx: WorkerContext, run_id: UUID) -> bool:
 async def _execute(ctx: WorkerContext, run_id: UUID, recorder: DbRecorder) -> None:
     async with ctx.sessions() as s:
         run_input = (await s.execute(select(Run.input).where(Run.id == run_id))).scalar_one()
-    pr_id = run_input["pr_id"]
     entry = ctx.providers.get(run_input.get("provider", DEFAULT_PROVIDER))
     if entry is None:
         raise AgentError("The provider chosen for this run is not enabled on this worker.")
 
+    source = run_input.get("source", "fixture")
+    pr_label = run_input.get("pr", {}).get("id") or run_input.get("pr_id")
     async with recorder.step(
-        "system", "Snapshot pull request", {"source": "fixture", "pr": pr_id}
+        "system", "Snapshot pull request", {"source": source, "pr": pr_label}
     ) as st:
         try:
-            snapshot = ctx.source.snapshot(pr_id)
-        except UnknownPullRequestError as exc:
-            raise AgentError(f"Pull request {pr_id!r} not found in the fixture source.") from exc
+            snapshot = await _snapshot(ctx, run_input)
+        except (UnknownPullRequestError, GitHubNotFoundError) as exc:
+            raise AgentError(f"Pull request {pr_label!r} is not available any more.") from exc
         excluded = [f.path for f in snapshot.files if f.excluded]
         st.output = {
             "head_sha": snapshot.pr.head_sha,
@@ -142,6 +144,16 @@ async def _execute(ctx: WorkerContext, run_id: UUID, recorder: DbRecorder) -> No
         run.output_tokens = outcome.usage.output_tokens
         run.usage_estimated = outcome.usage.estimated
         await service.transition(s, run_id, RunStatus.RUNNING, RunStatus.SUCCEEDED)
+
+
+async def _snapshot(ctx: WorkerContext, run_input: dict[str, Any]) -> PullRequestSnapshot:
+    if run_input.get("source", "fixture") == "fixture":
+        return ctx.source.snapshot(str(run_input["pr_id"]))
+    if ctx.github is None:
+        raise AgentError("GitHub is not configured on this worker.")
+    return await ctx.github.snapshot(
+        int(run_input["installation_id"]), str(run_input["repo"]), int(run_input["number"])
+    )
 
 
 async def _finish_failed(ctx: WorkerContext, run_id: UUID, error: str) -> None:

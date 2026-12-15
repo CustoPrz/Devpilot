@@ -24,6 +24,18 @@ from devpilot.db import make_engine, make_sessionmaker
 
 API_ROOT = Path(__file__).resolve().parents[1]
 
+# A developer's apps/api/.env may configure a real GitHub App. Tests decide their own mode:
+# blank these here (environment variables override .env), and GitHub tests pass explicit
+# settings that point at tests/github_fake.py.
+for _key in (
+    "DEVPILOT_GITHUB_APP_ID",
+    "DEVPILOT_GITHUB_APP_SLUG",
+    "DEVPILOT_GITHUB_CLIENT_ID",
+    "DEVPILOT_GITHUB_CLIENT_SECRET",
+    "DEVPILOT_GITHUB_WEBHOOK_SECRET",
+):
+    os.environ[_key] = ""
+
 
 def _plain_dsn(url: str, database: str) -> str:
     """asyncpg wants postgresql://, not SQLAlchemy's postgresql+asyncpg://."""

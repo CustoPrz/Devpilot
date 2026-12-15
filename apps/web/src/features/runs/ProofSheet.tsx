@@ -13,6 +13,13 @@ const NOTE_GAP = 6;
  * `labels` maps finding id to its run-wide label (F1, F2, ...). Labels are unique per run
  * because they are what a person quotes in a comment or an approval.
  */
+// Files the source did not review for a reason other than policy; the backend sends stable codes.
+const SKIP_CODES = { "no-text-diff": "noTextDiff", "file-limit": "fileLimit" } as const;
+
+function skipCode(rule: string | null | undefined): (typeof SKIP_CODES)[keyof typeof SKIP_CODES] | null {
+  return rule && rule in SKIP_CODES ? SKIP_CODES[rule as keyof typeof SKIP_CODES] : null;
+}
+
 export function ProofSheet({
   files,
   findings,
@@ -52,7 +59,13 @@ export function ProofSheet({
             <span className={styles.path}>{f.path}</span>
             {f.excluded ? (
               <span className={styles.excludedTag}>
-                {t("proof.excluded")} <code>{f.exclusion_rule}</code>
+                {skipCode(f.exclusion_rule) ? (
+                  t(`proof.skipped.${skipCode(f.exclusion_rule)!}`)
+                ) : (
+                  <>
+                    {t("proof.excluded")} <code>{f.exclusion_rule}</code>
+                  </>
+                )}
               </span>
             ) : (
               <span className={styles.counts}>
@@ -69,10 +82,12 @@ export function ProofSheet({
 
       {file.excluded ? (
         <p className={styles.excluded}>
-          {rt("proof.excluded.body", {
-            path: <code>{file.path}</code>,
-            rule: <code>{file.exclusion_rule}</code>,
-          })}
+          {skipCode(file.exclusion_rule)
+            ? rt(`proof.skipped.${skipCode(file.exclusion_rule)!}.body`, { path: <code>{file.path}</code> })
+            : rt("proof.excluded.body", {
+                path: <code>{file.path}</code>,
+                rule: <code>{file.exclusion_rule}</code>,
+              })}
         </p>
       ) : (
         <Sheet

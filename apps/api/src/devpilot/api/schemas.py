@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from devpilot.agents.code_review.validate import DropReason
 from devpilot.runs.domain import RunStatus
@@ -19,6 +19,7 @@ class PullRequestRef(BaseModel):
     author: str
     head_ref: str
     base_ref: str
+    url: str | None = None  # the pull request on GitHub; None for samples
 
 
 class FixturePullRequest(PullRequestRef):
@@ -26,8 +27,22 @@ class FixturePullRequest(PullRequestRef):
 
 
 class CreateRunRequest(BaseModel):
-    pr_id: str = Field(min_length=1, max_length=200)
+    """Either a sample pull request (pr_id) or a GitHub one (installation, repo, number)."""
+
+    source: Literal["fixture", "github"] = "fixture"
+    pr_id: str | None = Field(default=None, min_length=1, max_length=200)
+    installation_id: int | None = Field(default=None, ge=1)
+    repo: str | None = Field(default=None, min_length=3, max_length=201)
+    number: int | None = Field(default=None, ge=1)
     provider: Literal["fake", "ollama"] = "fake"
+
+    @model_validator(mode="after")
+    def _matches_source(self) -> "CreateRunRequest":
+        if self.source == "fixture" and not self.pr_id:
+            raise ValueError("pr_id is required for a sample pull request.")
+        if self.source == "github" and not (self.installation_id and self.repo and self.number):
+            raise ValueError("installation_id, repo and number are required for GitHub.")
+        return self
 
 
 class ProviderInfo(BaseModel):
@@ -42,6 +57,7 @@ class RunSummary(BaseModel):
     id: UUID
     status: RunStatus
     agent: str
+    source: Literal["fixture", "github"]
     pr: PullRequestRef
     provider: str | None
     model: str | None
@@ -97,3 +113,73 @@ class RunDetail(RunSummary):
     steps: list[Step]
     files: list[ChangedFile]
     findings: list[FindingOut]
+
+
+# ---------------------------------------------------------------- Gate (ADR-0011)
+
+ActionStatus = Literal[
+    "proposed", "approved", "rejected", "executing", "executed", "failed", "expired"
+]
+
+
+class ReviewComment(BaseModel):
+    path: str
+    line: int
+    side: Literal["RIGHT"]
+    body: str
+
+
+class ReviewPayload(BaseModel):
+    """Exactly what GitHub receives."""
+
+    commit_id: str
+    event: Literal["COMMENT"]
+    body: str
+    comments: list[ReviewComment]
+
+
+class ActionTarget(BaseModel):
+    source: Literal["github", "fixture"]
+    repo: str | None = None
+    number: int | None = None
+    pr_id: str | None = None
+
+
+class ActionEventOut(BaseModel):
+    seq: int
+    type: str
+    actor: str | None  # GitHub login, or None for the system
+    detail: dict[str, Any]
+    at: datetime
+
+
+class ActionSummary(BaseModel):
+    id: UUID
+    run_id: UUID
+    kind: Literal["pr_review"]
+    status: ActionStatus
+    target: ActionTarget
+    pr_title: str
+    comments: int
+    created_at: datetime
+    expires_at: datetime
+    decided_at: datetime | None
+    executed_at: datetime | None
+    external_url: str | None
+    error_code: str | None
+
+
+class ActionDetail(ActionSummary):
+    payload: ReviewPayload
+    payload_sha256: str
+    events: list[ActionEventOut]
+
+
+class CreateActionRequest(BaseModel):
+    finding_ids: list[UUID] = Field(min_length=1, max_length=50)
+
+
+class ApproveActionRequest(BaseModel):
+    """The hash of the content the client displayed; it must match the stored one."""
+
+    payload_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")

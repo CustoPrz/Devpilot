@@ -58,6 +58,7 @@ class PullRequestMeta(BaseModel):
     base_sha: str
     head_sha: str
     description: str = ""
+    url: str | None = None  # link to the pull request on its host; None for samples
 
 
 class PullRequestSnapshot(BaseModel):

@@ -4,6 +4,159 @@
  */
 
 export interface paths {
+    "/api/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session Info */
+        get: operations["session_info_api_session_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/github/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Login */
+        get: operations["login_api_auth_github_login_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/github/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Callback */
+        get: operations["callback_api_auth_github_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose */
+        post: operations["propose_api_runs__run_id__actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Actions */
+        get: operations["list_actions_api_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/actions/{action_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Action */
+        get: operations["get_action_api_actions__action_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/actions/{action_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_api_actions__action_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/actions/{action_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_api_actions__action_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runs": {
         parameters: {
             query?: never;
@@ -112,6 +265,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/github/repos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Repos */
+        get: operations["list_repos_api_github_repos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/github/pulls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pulls */
+        get: operations["list_pulls_api_github_pulls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/webhooks/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Webhook */
+        post: operations["webhook_api_webhooks_github_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -136,6 +340,143 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionDetail */
+        ActionDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "pr_review";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "approved" | "rejected" | "executing" | "executed" | "failed" | "expired";
+            target: components["schemas"]["ActionTarget"];
+            /** Pr Title */
+            pr_title: string;
+            /** Comments */
+            comments: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Executed At */
+            executed_at: string | null;
+            /** External Url */
+            external_url: string | null;
+            /** Error Code */
+            error_code: string | null;
+            payload: components["schemas"]["ReviewPayload"];
+            /** Payload Sha256 */
+            payload_sha256: string;
+            /** Events */
+            events: components["schemas"]["ActionEventOut"][];
+        };
+        /** ActionEventOut */
+        ActionEventOut: {
+            /** Seq */
+            seq: number;
+            /** Type */
+            type: string;
+            /** Actor */
+            actor: string | null;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** ActionSummary */
+        ActionSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "pr_review";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "approved" | "rejected" | "executing" | "executed" | "failed" | "expired";
+            target: components["schemas"]["ActionTarget"];
+            /** Pr Title */
+            pr_title: string;
+            /** Comments */
+            comments: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Executed At */
+            executed_at: string | null;
+            /** External Url */
+            external_url: string | null;
+            /** Error Code */
+            error_code: string | null;
+        };
+        /** ActionTarget */
+        ActionTarget: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "github" | "fixture";
+            /** Repo */
+            repo?: string | null;
+            /** Number */
+            number?: number | null;
+            /** Pr Id */
+            pr_id?: string | null;
+        };
+        /**
+         * ApproveActionRequest
+         * @description The hash of the content the client displayed; it must match the stored one.
+         */
+        ApproveActionRequest: {
+            /** Payload Sha256 */
+            payload_sha256: string;
+        };
         /** ChangedFile */
         ChangedFile: {
             /** Path */
@@ -162,10 +503,30 @@ export interface components {
              */
             hunks: components["schemas"]["Hunk"][];
         };
-        /** CreateRunRequest */
+        /** CreateActionRequest */
+        CreateActionRequest: {
+            /** Finding Ids */
+            finding_ids: string[];
+        };
+        /**
+         * CreateRunRequest
+         * @description Either a sample pull request (pr_id) or a GitHub one (installation, repo, number).
+         */
         CreateRunRequest: {
+            /**
+             * Source
+             * @default fixture
+             * @enum {string}
+             */
+            source: "fixture" | "github";
             /** Pr Id */
-            pr_id: string;
+            pr_id?: string | null;
+            /** Installation Id */
+            installation_id?: number | null;
+            /** Repo */
+            repo?: string | null;
+            /** Number */
+            number?: number | null;
             /**
              * Provider
              * @default fake
@@ -241,6 +602,8 @@ export interface components {
             head_ref: string;
             /** Base Ref */
             base_ref: string;
+            /** Url */
+            url?: string | null;
             /** Description */
             description: string;
         };
@@ -298,6 +661,57 @@ export interface components {
             head_ref: string;
             /** Base Ref */
             base_ref: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** Repo */
+        Repo: {
+            /** Installation Id */
+            installation_id: number;
+            /** Account */
+            account: string;
+            /** Full Name */
+            full_name: string;
+            /** Private */
+            private: boolean;
+        };
+        /** ReposResponse */
+        ReposResponse: {
+            /** Repos */
+            repos: components["schemas"]["Repo"][];
+            /** Unavailable */
+            unavailable: string[];
+        };
+        /** ReviewComment */
+        ReviewComment: {
+            /** Path */
+            path: string;
+            /** Line */
+            line: number;
+            /**
+             * Side
+             * @constant
+             */
+            side: "RIGHT";
+            /** Body */
+            body: string;
+        };
+        /**
+         * ReviewPayload
+         * @description Exactly what GitHub receives.
+         */
+        ReviewPayload: {
+            /** Commit Id */
+            commit_id: string;
+            /**
+             * Event
+             * @constant
+             */
+            event: "COMMENT";
+            /** Body */
+            body: string;
+            /** Comments */
+            comments: components["schemas"]["ReviewComment"][];
         };
         /** RunDetail */
         RunDetail: {
@@ -309,6 +723,11 @@ export interface components {
             status: components["schemas"]["RunStatus"];
             /** Agent */
             agent: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "fixture" | "github";
             pr: components["schemas"]["PullRequestRef"];
             /** Provider */
             provider: string | null;
@@ -367,6 +786,11 @@ export interface components {
             status: components["schemas"]["RunStatus"];
             /** Agent */
             agent: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "fixture" | "github";
             pr: components["schemas"]["PullRequestRef"];
             /** Provider */
             provider: string | null;
@@ -391,6 +815,26 @@ export interface components {
             findings_dropped: number;
             /** Error */
             error: string | null;
+        };
+        /** SessionInfo */
+        SessionInfo: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "local" | "github";
+            user: components["schemas"]["SessionUser"] | null;
+            /** Install Url */
+            install_url: string | null;
+        };
+        /** SessionUser */
+        SessionUser: {
+            /** Login */
+            login: string;
+            /** Name */
+            name: string | null;
+            /** Avatar Url */
+            avatar_url: string | null;
         };
         /** Step */
         Step: {
@@ -448,6 +892,16 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WebhookResult */
+        WebhookResult: {
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "processed" | "duplicate" | "ignored";
+            /** Detail */
+            detail: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -457,6 +911,261 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    session_info_api_session_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionInfo"];
+                };
+            };
+        };
+    };
+    login_api_auth_github_login_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    callback_api_auth_github_callback_get: {
+        parameters: {
+            query?: {
+                code?: string | null;
+                state?: string | null;
+                setup_action?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    propose_api_runs__run_id__actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_actions_api_actions_get: {
+        parameters: {
+            query?: {
+                filter?: "pending" | "all";
+                run_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_action_api_actions__action_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_api_actions__action_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_api_actions__action_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_runs_api_runs_get: {
         parameters: {
             query?: never;
@@ -639,6 +1348,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderInfo"][];
+                };
+            };
+        };
+    };
+    list_repos_api_github_repos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReposResponse"];
+                };
+            };
+        };
+    };
+    list_pulls_api_github_pulls_get: {
+        parameters: {
+            query: {
+                installation_id: number;
+                repo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PullRequestRef"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    webhook_api_webhooks_github_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookResult"];
                 };
             };
         };

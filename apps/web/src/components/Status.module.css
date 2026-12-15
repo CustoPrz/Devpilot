@@ -9,6 +9,9 @@
 
 .succeeded { color: var(--state-ok); }
 
+/* Waiting for a person: the human pencil. */
+.waiting { color: var(--human); font-weight: 700; }
+
 /* System failure: ink plus a cross mark, never red (red means "your decision"). */
 .failed { color: var(--state-error); font-weight: 700; }
 .failed .mark { width: 9px; height: 9px; border-radius: 0; background:

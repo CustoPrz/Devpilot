@@ -19,6 +19,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from devpilot.auth import models as _auth  # noqa: F401  (users table for the owner FK)
 from devpilot.db import Base, Timestamps, UUIDPk
 from devpilot.runs.domain import RunStatus
 
@@ -28,6 +29,10 @@ class Workspace(UUIDPk, Timestamps, Base):
 
     __tablename__ = "workspaces"
     name: Mapped[str] = mapped_column(String(120))
+    # Null for the local-mode workspace. With GitHub sign-in, each user owns one workspace.
+    owner_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
 
 
 class Run(UUIDPk, Timestamps, Base):

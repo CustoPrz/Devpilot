@@ -19,8 +19,11 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
+from devpilot.actions import models as _actions  # noqa: F401
+from devpilot.auth import models as _auth  # noqa: F401
 from devpilot.config import get_settings
 from devpilot.db import Base
+from devpilot.github import models as _github  # noqa: F401
 from devpilot.jobs import models as _jobs  # noqa: F401  (register tables)
 from devpilot.reviews import models as _reviews  # noqa: F401
 from devpilot.runs import models as _runs  # noqa: F401

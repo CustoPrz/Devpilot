@@ -38,3 +38,12 @@
   padding: 0 6px;
   white-space: nowrap;
 }
+
+.inline { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.inline .errorText { font: var(--text-small); font-weight: 700; }
+.retry {
+  min-height: 24px;
+  border: 1px solid var(--line-control); background: var(--surface-pane);
+  border-radius: var(--radius-xs); padding: 0 var(--space-2); font: var(--text-small);
+}
+.retry:hover { background: var(--surface-hover); }

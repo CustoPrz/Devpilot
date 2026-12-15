@@ -54,3 +54,47 @@ def render_hunks(hunks: list[Hunk]) -> str:
             number = f"{line.new_no:>4}" if line.new_no is not None else "    "
             out.append(f"{number} {line.kind} {line.text}")
     return "\n".join(out)
+
+
+def parse_patch(patch: str) -> list[Hunk]:
+    """Parse the per-file unified diff GitHub returns (`patch`), keeping line numbers.
+
+    "\\ No newline at end of file" markers are ignored; anything before the first hunk header
+    is ignored, so a malformed patch yields fewer hunks rather than wrong line numbers.
+    """
+    hunks: list[Hunk] = []
+    old_no = new_no = 0
+    for line in patch.splitlines():
+        match = _HUNK_HEADER.match(line)
+        if match:
+            o_start, o_len, n_start, n_len = match.groups()
+            hunks.append(
+                Hunk(
+                    old_start=int(o_start),
+                    old_len=int(o_len) if o_len is not None else 1,
+                    new_start=int(n_start),
+                    new_len=int(n_len) if n_len is not None else 1,
+                    lines=[],
+                )
+            )
+            old_no, new_no = int(o_start), int(n_start)
+            continue
+        if not hunks or not line or line.startswith("\\"):
+            if hunks and not line:
+                # An empty context line can lose its leading space in transit.
+                hunks[-1].lines.append(DiffLine(kind=" ", old_no=old_no, new_no=new_no, text=""))
+                old_no += 1
+                new_no += 1
+            continue
+        kind, text = line[0], line[1:]
+        if kind == "+":
+            hunks[-1].lines.append(DiffLine(kind="+", old_no=None, new_no=new_no, text=text))
+            new_no += 1
+        elif kind == "-":
+            hunks[-1].lines.append(DiffLine(kind="-", old_no=old_no, new_no=None, text=text))
+            old_no += 1
+        elif kind == " ":
+            hunks[-1].lines.append(DiffLine(kind=" ", old_no=old_no, new_no=new_no, text=text))
+            old_no += 1
+            new_no += 1
+    return hunks

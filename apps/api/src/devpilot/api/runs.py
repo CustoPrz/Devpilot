@@ -12,7 +12,14 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from devpilot.api.deps import get_providers, get_sessions, get_source, get_workspace_id
+from devpilot.api.deps import (
+    get_github,
+    get_providers,
+    get_sessions,
+    get_source,
+    get_workspace_id,
+)
+from devpilot.api.github import require_installation
 from devpilot.api.schemas import (
     CreateRunRequest,
     FindingOut,
@@ -22,6 +29,7 @@ from devpilot.api.schemas import (
     Step,
     StepUsage,
 )
+from devpilot.github.client import GitHubError, GitHubNotFoundError
 from devpilot.jobs import queue
 from devpilot.reviews.models import Finding
 from devpilot.runs import service
@@ -42,27 +50,50 @@ SSE_KEEPALIVE_SECONDS = 15.0
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_run(
     body: CreateRunRequest,
+    request: Request,
     sessions: Sessions,
     source: Annotated[FixtureSource, Depends(get_source)],
     providers: Annotated[dict[str, ProviderEntry], Depends(get_providers)],
     workspace_id: Annotated[UUID, Depends(get_workspace_id)],
 ) -> RunSummary:
-    meta = next((m for m in source.list() if m.id == body.pr_id), None)
-    if meta is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown pull request.")
     entry = providers.get(body.provider)
     if entry is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Provider not enabled.")
+
+    run_input: dict[str, Any]
+    if body.source == "fixture":
+        meta = next((m for m in source.list() if m.id == body.pr_id), None)
+        if meta is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown pull request.")
+        run_input = {"source": "fixture", "pr_id": meta.id}
+    else:
+        assert body.installation_id is not None
+        assert body.repo is not None
+        assert body.number is not None
+        github = get_github(request)
+        await require_installation(sessions, workspace_id, body.installation_id)
+        try:
+            # Reading the pull request now proves this installation can see it, and gives the
+            # run a title before the worker picks it up.
+            meta = await github.pull(body.installation_id, body.repo, body.number)
+        except ValueError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+        except GitHubNotFoundError as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Pull request not found.") from exc
+        except GitHubError as exc:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+        run_input = {
+            "source": "github",
+            "installation_id": body.installation_id,
+            "repo": meta.repo,
+            "number": meta.number,
+        }
+
     async with sessions.begin() as s:
         run = Run(
             workspace_id=workspace_id,
             agent=AGENT_NAME,
-            input={
-                "source": "fixture",
-                "pr_id": meta.id,
-                "pr": meta.model_dump(),
-                "provider": entry.id,
-            },
+            input={**run_input, "pr": meta.model_dump(), "provider": entry.id},
             # Known at creation, so a queued run already says who will review it.
             provider=entry.provider.name,
             model=entry.agent_config.model,
@@ -245,6 +276,7 @@ def _summary(run: Run, kept: int, dropped: int) -> RunSummary:
         id=run.id,
         status=run.status,
         agent=run.agent,
+        source=run.input.get("source", "fixture"),
         pr=PullRequestRef.model_validate(pr),
         provider=run.provider,
         model=run.model,

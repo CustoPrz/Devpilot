@@ -58,6 +58,34 @@ export function ErrorState({
   );
 }
 
+/** A short error tied to one control or form: ink, explicit glyph, optional retry (DESIGN.md "States"). */
+export function InlineError({
+  children,
+  id,
+  className,
+  onRetry,
+}: {
+  children: ReactNode;
+  id?: string | undefined;
+  className?: string | undefined;
+  onRetry?: (() => void) | undefined;
+}) {
+  const t = useT();
+  return (
+    <div id={id} className={[styles.inline, className].filter(Boolean).join(" ")} role="alert">
+      <p className={styles.errorText}>
+        <span className={styles.glyph} aria-hidden="true" />
+        <span>{children}</span>
+      </p>
+      {onRetry ? (
+        <button type="button" className={styles.retry} onClick={onRetry}>
+          {t("common.retry")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function Empty({ children }: { children: ReactNode }) {
   return <p className={styles.empty}>{children}</p>;
 }

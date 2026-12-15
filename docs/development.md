@@ -38,6 +38,13 @@ Run each in its own terminal:
 The worker does not reload on code changes: restart it after editing backend code.
 Vite proxies `/api` to port 8000, so the browser talks to one origin.
 
+## Optional: real pull requests (GitHub App)
+
+Without GitHub settings DevPilot runs in local mode: no sign-in, sample pull requests only.
+To review real pull requests, create a read-only GitHub App and add its credentials to
+`apps/api/.env`: [github-app.md](github-app.md). Tests never call GitHub: they run against an
+in-memory GitHub (`apps/api/tests/github_fake.py`) behind an injected HTTP transport.
+
 ## Optional: a local model (Ollama)
 
 Free, and repository content never leaves the machine.

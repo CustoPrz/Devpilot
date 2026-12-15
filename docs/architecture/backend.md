@@ -16,8 +16,26 @@ The API never runs agent work inline. It records intent (a run and its job, in o
 src/devpilot/
   config.py        settings from env (DEVPILOT_*)
   db.py            engine, sessions, Base with deterministic constraint names
-  main.py          FastAPI factory; /health
+  main.py          FastAPI factory; /health; cross-site write guard
+  runtime.py       wiring shared by API and worker: providers, GitHub App client
   worker.py        poll loop: reap → claim → handle → complete | fail
+  api/             HTTP routers (runs, sources, providers, auth, github) and schemas
+  auth/
+    models.py      User, UserSession (only the SHA-256 of a session token is stored)
+    service.py     sessions, user upsert, linking installations to a workspace
+  github/
+    client.py      GitHubApp (JWT → down-scoped, cached installation token), GitHubOAuth
+    source.py      GitHubSource: repos, pulls, PR snapshot with size limits
+    webhooks.py    HMAC check, delivery dedupe, installation lifecycle
+    models.py      Installation, WebhookDelivery
+  sources/         PR snapshot model, unified-diff parser, sensitive-file exclusions
+  llm/             LLMProvider interface; FakeProvider, OllamaProvider
+  agents/code_review/  agent loop, read-only tools, output schema, line validation
+  actions/
+    render.py      deterministic review payload from findings; canonical sha256
+    service.py     propose, approve (hash must match), reject; one open proposal per run
+    executor.py    consume approval once → check head → find marker → post with write token
+    models.py      ProposedAction, Approval (single use), ActionEvent (audit trail)
   runs/
     domain.py      pure state machine (no I/O): statuses, allowed edges, cancel rules
     models.py      Workspace, Run, RunEvent (append-only, per-run gap-free seq)
@@ -26,7 +44,7 @@ src/devpilot/
     models.py      Job table with partial indexes
     queue.py       enqueue / claim / heartbeat / complete / fail / reap_expired
 ```
-Modules are organised **by domain** (runs, jobs; later reviews, approvals, evals, integrations, llm). Inside a module, `domain` holds pure rules that are trivially unit-testable, `service` holds use cases, and `models` holds persistence. There are no repository interfaces over SQLAlchemy: they would add indirection without a second implementation. Ports and adapters appear only where substitution is real (LLM provider, GitHub client).
+Modules are organised **by domain** (runs, jobs, auth, github, llm, agents, actions; later evals). Inside a module, `domain` holds pure rules that are trivially unit-testable, `service` holds use cases, and `models` holds persistence. There are no repository interfaces over SQLAlchemy: they would add indirection without a second implementation. Ports and adapters appear only where substitution is real (LLM provider, GitHub client).
 
 ## Key mechanisms
 
@@ -64,3 +82,15 @@ SQLite and mocks are not used for database behaviour: `SKIP LOCKED`, JSONB, enum
 5. How does optimistic concurrency on `status` differ from `SELECT … FOR UPDATE` followed by an update?
 6. Why is "waiting for approval" not a run status?
 7. What does a "transactional enqueue" buy you over publishing to Redis after commit?
+8. Why a GitHub App instead of an OAuth App or a personal token? What does an installation token give you that a user token does not?
+9. Why is the user's OAuth token revoked right after sign-in, and what would storing it cost you?
+10. How does down-scoping an installation token limit the damage of a bug in the agent's tools?
+11. Why store only a hash of the session token? What does an attacker with a database dump get?
+12. How does the `state` parameter stop login CSRF, and why is a SameSite cookie not enough on its own for writes?
+13. A webhook arrives twice. What makes processing it twice harmless?
+14. Another workspace's run id is guessed correctly. Why should the API answer 404 and not 403?
+15. Why does the approve request carry the hash of the content, and what attack or bug does it stop?
+16. GitHub has no idempotency key for creating reviews. How does DevPilot avoid posting twice under at-least-once delivery?
+17. Why is "single use" enforced with a conditional UPDATE instead of reading the row and then writing it?
+18. Why does the executor refuse to post when the pull request head moved, even though GitHub would accept it?
+19. Why is the review rendered by code from findings instead of letting the model write the comment?

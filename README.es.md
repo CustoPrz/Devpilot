@@ -14,7 +14,7 @@ DevPilot responde con tres capacidades:
 | **Controlar** | ¿Qué va a llegar a mi repositorio? | El modelo nunca tiene permisos de escritura. Solo puede *proponer*. Una acción solo ocurre cuando una persona aprueba su contenido exacto. |
 | **Demostrar** | ¿Es bueno este agente con *mi* código? | Evaluaciones reproducibles sobre tus propios repositorios, para elegir una versión del agente o un modelo con pruebas y no con una demo. |
 
-> **Estado:** fase temprana y en desarrollo activo. **Observar** funciona hoy de extremo a extremo, con un agente de revisión de código que se ejecuta sobre un proveedor con guion o sobre un modelo local real. **Controlar** y **Demostrar** están diseñados pero aún no construidos; consulta [Qué funciona hoy](#qué-funciona-hoy). DevPilot es un nombre provisional.
+> **Estado:** fase temprana y en desarrollo activo. **Observar** funciona hoy de extremo a extremo, con un agente de revisión de código que se ejecuta sobre un proveedor con guion o sobre un modelo local real, con pull requests de ejemplo o reales leídos de GitHub. **Controlar** y **Demostrar** están diseñados pero aún no construidos; consulta [Qué funciona hoy](#qué-funciona-hoy). DevPilot es un nombre provisional.
 
 ---
 
@@ -66,12 +66,12 @@ El modelo listó los ficheros, leyó cada diff y envió un hallazgo válido: fal
 | Cola de trabajos en PostgreSQL: leases, latidos, reintentos con espera creciente, encolado idempotente, cancelación | Funciona |
 | Máquina de estados de las ejecuciones con un registro de eventos inmutable y sin huecos | Funciona |
 | Inspector en directo (SSE con reanudación), lista de ejecuciones, interfaz en inglés y español | Funciona |
-| Pull requests de GitHub (GitHub App de solo lectura, webhooks firmados) e inicio de sesión | Siguiente (Slice 2) |
-| **Controlar:** bandeja de aprobaciones, aprobación ligada al hash del contenido exacto, ejecución de un solo uso | Diseñado (Slice 3) |
+| Inicio de sesión con GitHub; pull requests leídos con una GitHub App de tokens con alcance reducido; webhooks firmados; un workspace por usuario | Funciona contra una GitHub App real |
+| **Controlar:** los hallazgos se convierten en una revisión propuesta; bandeja de aprobaciones; aprobación ligada al hash del contenido exacto, de un solo uso y con caducidad de 10 minutos; publicación efectivamente única | Construido y probado contra un GitHub simulado; falta la primera publicación en un pull request real |
 | **Demostrar:** conjuntos de evaluación (bugs sembrados, correcciones históricas, etiquetas humanas), comparación de versiones del agente y de modelos | Diseñado (Slice 4) |
 | Anthropic como proveedor alojado, con presupuestos por ejecución y diarios | Diseñado, a la espera de definir un presupuesto |
 
-Por ahora los pull requests vienen de repositorios de ejemplo ficticios, en [`fixtures/prs/`](fixtures/prs/), y la interfaz los marca como ejemplos.
+Sin una GitHub App configurada, DevPilot funciona en **modo local**: sin inicio de sesión, y las revisiones usan los pull requests de ejemplo ficticios de [`fixtures/prs/`](fixtures/prs/), que la interfaz marca como ejemplos. Con una App, inicias sesión con GitHub y revisas pull requests de los repositorios donde la instalaste ([guía de configuración](docs/github-app.md)).
 
 ---
 
@@ -88,7 +88,7 @@ flowchart LR
     end
     DB[("PostgreSQL 18<br/>ejecuciones · eventos · hallazgos · cola")]
     LLM["Proveedor de modelo<br/>con guion · Ollama (local)"]
-    SRC["Origen de pull requests<br/>ejemplos hoy · GitHub después"]
+    SRC["Origen de pull requests<br/>GitHub App · ejemplos"]
 
     UI -- "REST + SSE" --> API
     API -- "ejecución + trabajo en una transacción" --> DB
@@ -101,6 +101,7 @@ flowchart LR
 - **Una base de datos, sin broker.** La cola de trabajos, el estado de las ejecuciones y el registro de eventos viven en PostgreSQL. La entrega es *al menos una vez*: los manejadores son idempotentes, y los resultados de una ejecución y su estado final se escriben en una sola transacción. ([ADR-0003](docs/adr/0003-postgres-job-queue.md))
 - **Máquina de estados explícita.** Cada cambio de estado pasa por una única transición validada y optimista que escribe su evento en la misma transacción. Una cancelación y un inicio simultáneos no pueden corromper una ejecución.
 - **Una capa de IA fina, sin framework.** Define tipos de mensajes y herramientas independientes del proveedor, los proveedores traducen desde y hacia ellos, y el bucle del agente ocupa unas 150 líneas fáciles de leer y de explicar. ([ADR-0005](docs/adr/0005-ai-layer.md), [ADR-0009](docs/adr/0009-local-models.md))
+- **Acceso a GitHub con el mínimo privilegio.** Una GitHub App cuyos tokens de instalación se reducen en cada petición: solo lectura para las revisiones, y `pull_requests: write` solo para el ejecutor que publica una revisión aprobada. El token de GitHub del usuario se revoca justo después de iniciar sesión, y de las sesiones propias de DevPilot solo se guardan hashes. ([ADR-0010](docs/adr/0010-github-app-and-sign-in.md), [SECURITY.md](SECURITY.md))
 - **Contratos tipados de extremo a extremo.** Los tipos de la API que usa la web se generan a partir del esquema OpenAPI del backend. La CI falla si se desincronizan.
 
 Más detalle: [arquitectura del backend](docs/architecture/backend.md) · [todas las decisiones (ADR)](docs/adr/). La documentación técnica está en inglés.
@@ -152,6 +153,8 @@ pnpm dev                                                        # terminal 3 →
 
 **Opcional: un modelo local real y gratuito.** Instala [Ollama](https://ollama.com), ejecuta `ollama pull qwen3:8b` (unos 5 GB; si quieres los modelos en otro disco, define antes `OLLAMA_MODELS`) y deja `DEVPILOT_OLLAMA_MODEL=qwen3:8b` en `apps/api/.env`. Aparecerá *Modelo local* como revisor, y el selector te avisa si Ollama no está en marcha o si falta el modelo. El código nunca sale de tu equipo.
 
+**Opcional: pull requests reales.** Ejecuta `uv run devpilot-github-app` desde `apps/api` para crear una GitHub App con un clic, o créala a mano: [docs/github-app.md](docs/github-app.md) (en inglés). Revisar solo necesita lectura; publicar una revisión aprobada necesita *Pull requests: Read and write*. Tu token de GitHub se usa una vez al iniciar sesión y se revoca; nunca se guarda.
+
 Guía completa (en inglés): [docs/development.md](docs/development.md).
 
 ---
@@ -173,8 +176,8 @@ scripts/         PostgreSQL portable para Windows
 ## Hoja de ruta
 
 1. **Slice 1: ejecución local** (hecho): agente, cola, validación e inspector en directo, sobre PR de ejemplo.
-2. **Slice 2: GitHub de solo lectura.** GitHub App, inicio de sesión, pull requests reales, webhooks firmados.
-3. **Slice 3: Controlar.** Los hallazgos se convierten en un comentario de revisión propuesto, que se aprueba contra el hash de su contenido exacto y se publica una sola vez.
+2. **Slice 2: GitHub** (hecho): GitHub App con tokens de alcance reducido; inicio de sesión sin guardar tokens de GitHub; un workspace por usuario; webhooks firmados.
+3. **Slice 3: Controlar** (construido): los hallazgos se convierten en una revisión propuesta, que se aprueba contra el hash de su contenido exacto y se publica una sola vez ([ADR-0011](docs/adr/0011-gate-approvals-and-publishing.md)).
 4. **Slice 4: Demostrar.** Conjuntos de evaluación y un informe que compara versiones del agente y modelos en precisión, exhaustividad, coste y latencia.
 
 Más adelante: DevPilot como servidor MCP de solo lectura, para que un agente en tu editor pueda preguntar "¿qué encontró la revisión de este PR?".

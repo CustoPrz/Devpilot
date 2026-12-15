@@ -14,7 +14,7 @@ DevPilot answers that with three capabilities:
 | **Gate** | What will reach my repository? | The model never holds write access. It can only *propose*. An action happens only after a person approves its exact content. |
 | **Prove** | Is this agent any good on *my* code? | Reproducible evaluations on your own repositories, so you choose an agent version or model on evidence, not on a demo. |
 
-> **Status:** early and in active development. **Observe** works end to end today, with a code review agent that runs on a scripted provider or a real local model. **Gate** and **Prove** are designed but not built yet; see [What works today](#what-works-today). DevPilot is a working name.
+> **Status:** early and in active development. **Observe** works end to end today, with a code review agent that runs on a scripted provider or a real local model, over sample pull requests or real ones read from GitHub. **Gate** and **Prove** are designed but not built yet; see [What works today](#what-works-today). DevPilot is a working name.
 
 ---
 
@@ -66,12 +66,12 @@ The model listed the files, read each diff and submitted one valid finding, a mi
 | Job queue in PostgreSQL: leases, heartbeats, retries with backoff, idempotent enqueue, cancellation | Working |
 | Run state machine with an append-only, gap-free event log | Working |
 | Run Inspector with live progress (SSE with resume), runs list, English and Spanish UI | Working |
-| Pull requests from GitHub (GitHub App, read-only, signed webhooks) and sign-in | Next (Slice 2) |
-| **Gate:** approval inbox, approval bound to the hash of the exact content, single-use execution | Designed (Slice 3) |
+| Sign-in with GitHub; pull requests read through a GitHub App with down-scoped tokens; signed webhooks; per-user workspaces | Working against a real GitHub App |
+| **Gate:** findings become a proposed review; approval inbox; approval bound to the hash of the exact content, single use, 10-minute expiry; effectively-once posting | Built and tested against a simulated GitHub; first post to a real pull request pending |
 | **Prove:** evaluation datasets (seeded bugs, historical fixes, human labels), comparison of agent versions and models | Designed (Slice 4) |
 | Anthropic as the hosted provider, behind per-run and daily budgets | Designed, waiting for a defined budget |
 
-Today the pull requests come from fictional sample repositories in [`fixtures/prs/`](fixtures/prs/), and the UI labels them as samples.
+Without a GitHub App configured, DevPilot runs in **local mode**: no sign-in, and reviews use the fictional sample pull requests in [`fixtures/prs/`](fixtures/prs/), which the UI labels as samples. With one, you sign in with GitHub and review pull requests in the repositories where you installed it ([setup guide](docs/github-app.md)).
 
 ---
 
@@ -88,7 +88,7 @@ flowchart LR
     end
     DB[("PostgreSQL 18<br/>runs · events · findings · job queue")]
     LLM["Model provider<br/>scripted · Ollama (local)"]
-    SRC["Pull request source<br/>fixtures today · GitHub next"]
+    SRC["Pull request source<br/>GitHub App · samples"]
 
     UI -- "REST + SSE" --> API
     API -- "run + job in one transaction" --> DB
@@ -101,6 +101,7 @@ flowchart LR
 - **One database, no broker.** The job queue, the run state and the event log live in PostgreSQL. Delivery is at least once: handlers are idempotent, and a run's results and final state are written in one transaction. ([ADR-0003](docs/adr/0003-postgres-job-queue.md))
 - **Explicit state machine.** Every status change goes through one validated, optimistic transition that writes its event in the same transaction. Concurrent cancels and starts cannot corrupt a run.
 - **A thin AI layer, not a framework.** It defines provider-neutral message and tool types, the providers translate to and from them, and the agent loop is about 150 lines that are easy to read and explain. ([ADR-0005](docs/adr/0005-ai-layer.md), [ADR-0009](docs/adr/0009-local-models.md))
+- **Least-privilege GitHub access.** A GitHub App whose installation tokens are down-scoped on every request: read-only for reviews, and `pull_requests: write` only for the executor that posts an approved review. The user's GitHub token is revoked right after sign-in, and only hashes of DevPilot's own session tokens are stored. ([ADR-0010](docs/adr/0010-github-app-and-sign-in.md), [SECURITY.md](SECURITY.md))
 - **Typed contracts end to end.** The web app's API types are generated from the backend's OpenAPI schema. CI fails if they drift.
 
 More detail: [backend architecture](docs/architecture/backend.md) · [all decisions (ADRs)](docs/adr/)
@@ -152,6 +153,8 @@ pnpm dev                                                        # terminal 3 →
 
 **Optional: a real local model, free.** Install [Ollama](https://ollama.com), run `ollama pull qwen3:8b` (about 5 GB; set `OLLAMA_MODELS` first if you want the models on another disk), and keep `DEVPILOT_OLLAMA_MODEL=qwen3:8b` in `apps/api/.env`. *Local model* then appears as a reviewer, and the picker tells you if Ollama is not running or the model is missing. The code never leaves your machine.
 
+**Optional: real pull requests.** Run `uv run devpilot-github-app` from `apps/api` to create a GitHub App in one click, or create it by hand: [docs/github-app.md](docs/github-app.md). Reviews need read access only; posting an approved review needs *Pull requests: Read and write*. Your GitHub token is used once at sign-in and revoked; it is never stored.
+
 Full guide: [docs/development.md](docs/development.md).
 
 ---
@@ -173,8 +176,8 @@ scripts/         portable PostgreSQL for Windows
 ## Roadmap
 
 1. **Slice 1: local run** (done): agent, queue, validation and live inspector, on sample PRs.
-2. **Slice 2: GitHub, read-only.** GitHub App, sign-in, real pull requests, signed webhooks.
-3. **Slice 3: Gate.** Findings become a proposed review comment. It is approved against the hash of its exact content and posted once.
+2. **Slice 2: GitHub** (done): GitHub App with down-scoped tokens; sign-in without stored GitHub tokens; per-user workspaces; signed webhooks.
+3. **Slice 3: Gate** (built): findings become a proposed review, approved against the hash of its exact content and posted once ([ADR-0011](docs/adr/0011-gate-approvals-and-publishing.md)).
 4. **Slice 4: Prove.** Evaluation datasets and a report comparing agent versions and models on precision, recall, cost and latency.
 
 Later: DevPilot as a read-only MCP server, so an agent in your editor can ask "what did the review of this PR find?".
