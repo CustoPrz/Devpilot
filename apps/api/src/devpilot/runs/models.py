@@ -1,0 +1,65 @@
+"""Persistence for runs and their append-only event log."""
+
+from datetime import datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from devpilot.db import Base, Timestamps, UUIDPk
+from devpilot.runs.domain import RunStatus
+
+
+class Workspace(UUIDPk, Timestamps, Base):
+    """Isolation boundary. Single-user for now, but every owned row carries workspace_id."""
+
+    __tablename__ = "workspaces"
+    name: Mapped[str] = mapped_column(String(120))
+
+
+class Run(UUIDPk, Timestamps, Base):
+    __tablename__ = "runs"
+
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("workspaces.id"), index=True)
+    status: Mapped[RunStatus] = mapped_column(
+        Enum(RunStatus, name="run_status", values_callable=lambda e: [m.value for m in e]),
+        default=RunStatus.QUEUED,
+    )
+    agent: Mapped[str] = mapped_column(String(64))
+    input: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(Text)
+    # Monotonic counter for this run's events; bumped in the same transaction as the event insert.
+    last_event_seq: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class RunEvent(Base):
+    """Append-only record of what happened in a run. Never updated, never deleted.
+
+    `seq` is per-run and gap-free, which lets an SSE client resume with Last-Event-ID.
+    """
+
+    __tablename__ = "run_events"
+    __table_args__ = (UniqueConstraint("run_id", "seq"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    run_id: Mapped[UUID] = mapped_column(ForeignKey("runs.id", ondelete="CASCADE"))
+    seq: Mapped[int] = mapped_column(Integer)
+    type: Mapped[str] = mapped_column(String(64))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

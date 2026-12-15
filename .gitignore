@@ -1,0 +1,32 @@
+# env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# python
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+dist/
+.vite/
+
+# local claude settings
+.claude/settings.local.json
+
+# os / editors
+.DS_Store
+Thumbs.db
+.idea/
+
+# local runtime (portable postgres, data)
+.local/
+
+# browser automation artefacts
+.playwright-mcp/

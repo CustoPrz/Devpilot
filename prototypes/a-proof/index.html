@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A: Proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#E9ECE5; --sheet:#F7F8F4; --ink:#1E2320; --ink-2:#4A514B; --ink-3:#5E655F;
+  --rule:#CBD1C6; --rule-soft:#DDE1D8;
+  --machine:#2F5FC4; --machine-wash:#E4EBF8;   /* non-repro blue pencil: everything the agent proposes */
+  --human:#B8352A;  --human-wash:#F6E3E0;      /* red pencil: human decisions and consequences */
+  --add:#DDEBD9; --del:#F3E3DF;
+  --ok:#3E6B47;
+  --sans:"Atkinson Hyperlegible Next",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --r:3px;
+}
+*{box-sizing:border-box} code,pre,.code,.mono{font-variant-ligatures:none} html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--sans);color:var(--ink);background:var(--ground);display:grid;grid-template-columns:208px 1fr;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--machine);outline-offset:2px}
+.proto{position:fixed;right:12px;bottom:12px;background:var(--ink);color:var(--sheet);font-size:12px;padding:6px 10px;border-radius:var(--r);z-index:9}
+
+/* nav */
+nav{border-right:1px solid var(--rule);padding:18px 12px;display:flex;flex-direction:column;gap:2px;background:var(--ground)}
+.brand{font-weight:700;font-size:15px;padding:0 8px 18px;letter-spacing:-.01em}
+.brand span{color:var(--machine)}
+nav button{all:unset;cursor:pointer;padding:6px 8px;border-radius:var(--r);display:flex;justify-content:space-between;color:var(--ink-2)}
+nav button[aria-current="page"]{background:var(--sheet);color:var(--ink);box-shadow:inset 2px 0 0 var(--ink)}
+nav button:hover{color:var(--ink)}
+nav .count{font-size:12px;color:var(--human);font-weight:700}
+nav .ws{margin-top:auto;font-size:12px;color:var(--ink-3);padding:8px}
+
+main{min-width:0;overflow:auto}
+.view{display:none} .view.on{display:block}
+
+/* run header */
+.head{padding:20px 28px 16px;border-bottom:1px solid var(--rule);background:var(--sheet)}
+.crumb{font-size:13px;color:var(--ink-2)}
+.crumb a{color:inherit}
+h1{font-size:21px;line-height:1.25;margin:4px 0 12px;font-weight:700;letter-spacing:-.015em}
+h1 .num{color:var(--ink-3);font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0}
+.facts div{display:flex;gap:8px;align-items:baseline}
+.facts dt{color:var(--ink-3);font-size:13px}
+.facts dd{margin:0;font-size:13px}
+.status{display:inline-flex;align-items:center;gap:6px;color:var(--human);font-weight:700}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.fake{font-size:12px;color:var(--ink-2);border:1px dashed var(--rule);padding:1px 6px;border-radius:var(--r)}
+
+/* run body */
+.body{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 128px)}
+.steps{border-right:1px solid var(--rule);padding:14px 0;margin:0;list-style:none}
+.steps h2,.galley h2{font-size:13px;font-weight:700;margin:0 0 8px;padding:0 20px;color:var(--ink-2)}
+.step{display:block}
+.step>button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:6px 20px;width:100%;box-sizing:border-box;align-items:baseline}
+.step>button:hover{background:var(--rule-soft)}
+.step[aria-expanded="true"]>button{background:var(--sheet)}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.step .nm{font-size:13.5px}
+.step .nm code{font-family:var(--mono);font-size:12.5px}
+.step .d{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.step .k{display:block;font-size:12px;color:var(--ink-3)}
+.step.model .k{color:var(--machine)}
+.step.gate .k{color:var(--human)}
+.step dl{display:none;margin:0;padding:4px 20px 12px 50px;background:var(--sheet);font-size:12.5px}
+.step[aria-expanded="true"] dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.step dl dt{color:var(--ink-3)} .step dl dd{margin:0;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.totals{margin:14px 20px 0;padding-top:12px;border-top:1px solid var(--rule);font-size:12.5px;display:grid;grid-template-columns:1fr auto;gap:3px}
+.totals span:nth-child(even){font-family:var(--mono);font-size:12px}
+
+.galley{padding:14px 28px 40px}
+.file{font-family:var(--mono);font-size:12.5px;padding:0 0 8px;color:var(--ink-2)}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r);display:grid;grid-template-columns:minmax(0,1fr) 280px}
+.code{position:relative;font-family:var(--mono);font-size:12.5px;line-height:22px;padding:8px 0;border-right:1px solid var(--rule-soft);overflow-x:auto}
+.ln{display:grid;grid-template-columns:44px 18px 1fr;white-space:pre}
+.ln .no{color:var(--ink-3);text-align:right;padding-right:10px;user-select:none}
+.ln .sg{color:var(--ink-3)}
+.ln.add{background:var(--add)} .ln.del{background:var(--del)}
+.ln.add .sg{color:var(--ok)} .ln.del .sg{color:var(--human)}
+.ln.marked .tx{text-decoration:underline wavy var(--machine);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.ln.active{box-shadow:inset 3px 0 0 var(--machine)}
+.margin{position:relative;padding:8px 14px}
+.note{all:unset;cursor:pointer;display:block;position:absolute;left:14px;right:14px;color:var(--machine);font-size:13px;line-height:1.4}
+.note b{font-family:var(--mono);font-size:11.5px;font-weight:500;margin-right:6px}
+.note .sv{font-size:12px;opacity:.8}
+.note:hover .t,.note[aria-pressed="true"] .t{text-decoration:underline}
+.detail{margin-top:18px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px;max-width:760px}
+.detail h3{margin:0 0 2px;font-size:15px;color:var(--machine)}
+.detail .meta{font-size:12.5px;color:var(--ink-3);margin-bottom:8px}
+.detail p{margin:0;max-width:68ch}
+.dropped{margin-top:18px;font-size:13px;color:var(--ink-2);max-width:760px}
+.dropped s{color:var(--ink-3)}
+
+/* approvals */
+.ap{display:grid;grid-template-columns:380px 1fr;min-height:100vh}
+.queue{border-right:1px solid var(--rule);padding:20px 0}
+.queue h1{padding:0 20px;font-size:19px}
+.queue h2{font-size:13px;color:var(--ink-2);margin:18px 20px 6px;font-weight:700}
+.qi{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 20px;width:100%;border-top:1px solid var(--rule-soft)}
+.qi:hover{background:var(--rule-soft)} .qi[aria-selected="true"]{background:var(--sheet);box-shadow:inset 3px 0 0 var(--human)}
+.qi .a{font-weight:700;font-size:13.5px} .qi .w{font-size:12px;color:var(--ink-3);text-align:right}
+.qi .tg{font-family:var(--mono);font-size:12px;color:var(--ink-2)} .qi .ex{font-size:12px;color:var(--human);text-align:right}
+.qi.done .a{font-weight:500;color:var(--ink-2)} .qi.done .ex{color:var(--ink-3)}
+.req{padding:24px 32px 48px;max-width:980px}
+.req h2{font-size:20px;margin:2px 0 14px;letter-spacing:-.01em}
+.req .why{max-width:68ch;color:var(--ink-2);margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 28px;margin:0 0 22px;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.grid2 dt{font-size:12.5px;color:var(--ink-3)} .grid2 dd{margin:2px 0 0;font-size:13.5px}
+.grid2 dd code{font-family:var(--mono);font-size:12.5px}
+.payload h3{font-size:14px;margin:0 0 8px}
+.cm{background:var(--sheet);border:1px solid var(--rule);border-left:3px solid var(--machine);border-radius:var(--r);padding:10px 14px;margin-bottom:8px}
+.cm .loc{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.cm p{margin:4px 0 0;max-width:72ch}
+.decide{margin-top:24px;border:1px solid var(--human);background:var(--human-wash);border-radius:var(--r);padding:16px 18px}
+.decide p{margin:0 0 12px;max-width:72ch}
+.decide .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:var(--sheet);padding:7px 14px;border-radius:var(--r)}
+.btn.primary{background:var(--human);border-color:var(--human);color:#fff;font-weight:700}
+.btn.primary.armed{background:#8E241B}
+.btn:hover{filter:brightness(.96)}
+.result{font-size:13px;color:var(--ink-2)}
+@media (max-width:1100px){.sheet{grid-template-columns:1fr}.margin{display:none}.body{grid-template-columns:1fr}.steps{border-right:0;border-bottom:1px solid var(--rule)}.ap{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Primary">
+  <div class="brand">devpilot<span>.</span></div>
+  <button data-view="run" aria-current="page">Runs</button>
+  <button data-view="approvals">Approvals <span class="count" id="pendingCount"></span></button>
+  <div class="ws">Workspace: personal</div>
+</nav>
+<main>
+  <section class="view on" id="run" aria-label="Run inspector"></section>
+  <section class="view" id="approvals" aria-label="Approval inbox"></section>
+</main>
+<div class="proto">Prototype A, sample data</div>
+<script src="../shared/data.js"></script>
+<script>
+const S = window.SAMPLE, R = S.run;
+const kindLabel = {system:"System", model:"Model call", tool:"Tool call", gate:"Proposal"};
+
+/* ---------- Run inspector ---------- */
+function renderRun(){
+  const el = document.getElementById("run");
+  el.innerHTML = `
+  <header class="head">
+    <div class="crumb">${R.repo} / <a href="#">pull request #${R.pr.number}</a></div>
+    <h1>${R.pr.title} <span class="num">${R.id}</span></h1>
+    <dl class="facts">
+      <div><dt>Status</dt><dd><span class="status">Waiting for your approval</span></dd></div>
+      <div><dt>Agent</dt><dd>${R.agent.name} ${R.agent.version} <span style="color:var(--ink-3);font-family:var(--mono);font-size:12px">${R.agent.hash}</span></dd></div>
+      <div><dt>Provider</dt><dd><span class="fake">${R.provider}</span></dd></div>
+      <div><dt>Started</dt><dd>${R.startedAt}</dd></div>
+      <div><dt>Duration</dt><dd>${fmtMs(R.durationMs)}</dd></div>
+    </dl>
+  </header>
+  <div class="body">
+    <div>
+      <ol class="steps" aria-label="Execution steps">
+        <h2>Steps</h2>
+        ${S.steps.map(s=>`
+        <li class="step ${s.kind}" aria-expanded="false">
+          <button aria-controls="sd${s.id}"><span class="n">${String(s.id).padStart(2,"0")}</span>
+            <span class="nm">${s.kind==="tool"?`<code>${s.name}</code>`:s.name}<span class="k">${kindLabel[s.kind]}</span></span>
+            <span class="d">${fmtMs(s.t1-s.t0)}</span></button>
+          <dl id="sd${s.id}">${Object.entries(s.detail).map(([k,v])=>`<dt>${k.replace(/_/g," ")}</dt><dd>${Array.isArray(v)?v.join(", "):v}</dd>`).join("")}</dl>
+        </li>`).join("")}
+      </ol>
+      <div class="totals">
+        <span>Input tokens</span><span>${fmtN(R.tokens.input)}</span>
+        <span>Output tokens</span><span>${fmtN(R.tokens.output)}</span>
+        <span>Estimated cost</span><span>none (fake provider)</span>
+      </div>
+    </div>
+    <div class="galley">
+      <h2>Review marks</h2>
+      <div class="file">${S.diff.path}</div>
+      <div class="sheet">
+        <div class="code" id="code">${S.diff.lines.map((l,i)=>{
+          const f=S.findings.find(f=>f.line===l.n&&l.t!=="-");
+          return `<div class="ln ${l.t==="+"?"add":l.t==="-"?"del":""} ${f?"marked":""}" data-line="${l.t==="-"?"":l.n}"><span class="no">${l.n}</span><span class="sg">${l.t.trim()}</span><span class="tx">${l.c.replace(/</g,"&lt;")||" "}</span></div>`}).join("")}</div>
+        <div class="margin" id="margin"></div>
+      </div>
+      <div class="detail" id="fdetail" aria-live="polite"></div>
+      <p class="dropped">Removed before review: <s>${S.dropped[0].file}:${S.dropped[0].line}, ${S.dropped[0].title}</s>. ${S.dropped[0].reason}</p>
+    </div>
+  </div>`;
+  // margin notes aligned with their lines
+  const margin=el.querySelector("#margin"), code=el.querySelector("#code");
+  S.findings.forEach(f=>{
+    const ln=code.querySelector(`.ln[data-line="${f.line}"]`);
+    const b=document.createElement("button"); b.className="note"; b.setAttribute("aria-pressed","false");
+    b.style.top=(ln.offsetTop+1)+"px";
+    b.innerHTML=`<b>${f.id}</b><span class="t">${f.title}</span> <span class="sv">(${f.severity})</span>`;
+    b.onclick=()=>showFinding(f);
+    margin.appendChild(b);
+  });
+  el.querySelectorAll(".step>button").forEach(b=>b.onclick=()=>{
+    const li=b.parentElement; li.setAttribute("aria-expanded", li.getAttribute("aria-expanded")!=="true");
+  });
+  showFinding(S.findings[0]);
+}
+function showFinding(f){
+  document.querySelectorAll(".note").forEach((n,i)=>n.setAttribute("aria-pressed",S.findings[i]===f));
+  document.querySelectorAll(".ln").forEach(l=>l.classList.toggle("active",l.dataset.line==f.line&&l.classList.contains("marked")));
+  document.getElementById("fdetail").innerHTML=`<h3>${f.id}. ${f.title}</h3><div class="meta">${f.file}:${f.line}, severity ${f.severity}, confidence ${f.confidence}</div><p>${f.body}</p>`;
+}
+
+/* ---------- Approvals ---------- */
+let current=S.approvals[0].id, armedTimer=null;
+function renderApprovals(){
+  const el=document.getElementById("approvals");
+  const pend=S.approvals.filter(a=>a.status==="pending"), done=S.approvals.filter(a=>a.status!=="pending");
+  document.getElementById("pendingCount").textContent=pend.length||"";
+  const item=a=>`<button class="qi ${a.status!=="pending"?"done":""}" role="option" aria-selected="${a.id===current}" data-id="${a.id}">
+     <span class="a">${a.action}</span><span class="w">${a.requestedAt}</span>
+     <span class="tg">${a.target}</span><span class="ex">${a.status==="pending"?"expires "+a.expires:a.status==="executed"?"Posted":"Rejected"}</span></button>`;
+  const a=S.approvals.find(x=>x.id===current);
+  el.innerHTML=`<div class="ap">
+    <div class="queue"><h1>Approvals</h1>
+      <h2>Waiting for you (${pend.length})</h2><div role="listbox" aria-label="Pending">${pend.map(item).join("")}</div>
+      <h2>Decided</h2><div role="listbox" aria-label="Decided">${done.map(item).join("")}</div></div>
+    <div class="req">${detail(a)}</div></div>`;
+  el.querySelectorAll(".qi").forEach(b=>b.onclick=()=>{current=b.dataset.id;renderApprovals()});
+  const go=el.querySelector("#approve"), no=el.querySelector("#reject");
+  if(go) go.onclick=()=>{
+    if(!go.classList.contains("armed")){ go.classList.add("armed"); go.textContent=`Confirm: post ${a.comments} comments to #${a.target.split("#")[1]}`;
+      clearTimeout(armedTimer); armedTimer=setTimeout(()=>{go.classList.remove("armed");go.textContent="Approve and post";},4000); return;}
+    a.status="executed"; a.decidedBy="you"; renderApprovals();
+  };
+  if(no) no.onclick=()=>{a.status="rejected";a.decidedBy="you";renderApprovals()};
+}
+function detail(a){
+  const comments=a.id==="apr_0311"?S.findings:S.findings.slice(0,a.comments);
+  return `<div class="crumb">${a.target}, proposed by <a href="#" data-goto="run">${a.run}</a></div>
+  <h2>${a.action}: ${a.comments} inline comment${a.comments>1?"s":""}</h2>
+  <p class="why">The code review agent found issues it considers worth raising on this pull request. Nothing is posted until you approve this exact content.</p>
+  <dl class="grid2">
+    <div><dt>Affects</dt><dd>${a.target}</dd></div>
+    <div><dt>Permission used</dt><dd><code>${a.permission}</code></dd></div>
+    <div><dt>Content fingerprint</dt><dd><code>${a.sha}</code></dd></div>
+    <div><dt>${a.status==="pending"?"Expires":"Decision"}</dt><dd>${a.status==="pending"?a.expires:(a.status==="executed"?"Approved and posted":"Rejected")+" by "+a.decidedBy}</dd></div>
+  </dl>
+  <div class="payload"><h3>Exactly what will be posted</h3>
+    ${comments.map(f=>`<div class="cm"><div class="loc">${f.file}:${f.line}</div><p><strong>${f.title}.</strong> ${f.body}</p></div>`).join("")}
+  </div>
+  ${a.status==="pending"?`<div class="decide">
+    <p>Approving posts these ${a.comments} comments once, as the DevPilot GitHub App. Rejecting discards them; the run and its findings stay on record.</p>
+    <div class="row"><button class="btn primary" id="approve">Approve and post</button><button class="btn" id="reject">Reject</button></div></div>`
+  :`<p class="result">${a.status==="executed"?"Posted. In this prototype no request is sent.":"Rejected. Nothing was posted."}</p>`}`;
+}
+
+/* ---------- nav ---------- */
+document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav [data-view]").forEach(x=>x.removeAttribute("aria-current"));
+  b.setAttribute("aria-current","page");
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===b.dataset.view));
+});
+renderRun(); renderApprovals();
+</script>
+</body>
+</html>

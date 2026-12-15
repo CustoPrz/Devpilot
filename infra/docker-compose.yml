@@ -1,0 +1,20 @@
+# For machines with Docker. Windows without virtualization: use scripts/pg.ps1 instead (ADR-0008).
+# Same settings as the portable cluster, so apps/api/.env.example works unchanged.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: devpilot
+      POSTGRES_PASSWORD: devpilot-local-only
+      POSTGRES_DB: devpilot
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devpilot"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

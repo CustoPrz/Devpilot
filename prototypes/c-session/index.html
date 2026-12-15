@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C: Session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chrome:#2A2926; --chrome-2:#34322E; --chrome-line:#45423C; --chrome-txt:#E9E5DC; --chrome-dim:#A39E93;
+  --canvas:#ECE9E3; --card:#F6F4EF; --line:#D6D1C6; --txt:#24231F; --dim:#6B675E;
+  --clay:#B5653F; --sage:#5F7D5E; --indigo:#4E5A8C; --mustard:#B48A2C; --rec:#B73A2E;
+  --sans:"Schibsted Grotesk",system-ui,sans-serif; --mono:"Fragment Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box} code,pre,.code,.mono{font-variant-ligatures:none} html,body{margin:0;height:100%}
+body{font:14px/1.45 var(--sans);background:var(--chrome);color:var(--txt);display:grid;grid-template-columns:232px 1fr}
+.clock,.tc,.ev .t,.ruler,.qi .w,.qi .x{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--mustard);outline-offset:2px}
+.proto{position:fixed;right:12px;bottom:12px;background:var(--chrome);color:var(--chrome-txt);font-size:12px;padding:5px 10px;border-radius:6px;z-index:9}
+
+aside{color:var(--chrome-txt);padding:14px 10px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--chrome-line)}
+.brand{font-weight:700;padding:2px 8px 14px}
+aside button{all:unset;cursor:pointer;padding:7px 8px;border-radius:6px;color:var(--chrome-dim);display:flex;justify-content:space-between}
+aside button[aria-current="page"]{background:var(--chrome-2);color:var(--chrome-txt)}
+aside .c{background:var(--rec);color:#fff;font-size:11.5px;border-radius:9px;padding:0 7px;font-weight:600}
+aside h2{font-size:12.5px;color:var(--chrome-dim);font-weight:500;margin:18px 8px 4px}
+.sess{all:unset;display:block;padding:6px 8px;border-radius:6px;font-size:13px;color:var(--chrome-dim)}
+.sess b{display:block;color:var(--chrome-txt);font-weight:500}
+.sess.on{background:var(--chrome-2)}
+.mini{display:block;height:10px;margin-top:4px;position:relative}
+.mini i{position:absolute;top:0;height:3px;border-radius:1px}
+.view{display:none;min-width:0} .view.on{display:grid}
+
+/* run */
+#run{grid-template-rows:auto auto 1fr;height:100vh}
+.transport{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--chrome-2);color:var(--chrome-txt);padding:10px 18px;border-bottom:1px solid var(--chrome-line)}
+.play{width:34px;height:34px;border-radius:50%;border:1px solid var(--chrome-line);background:var(--chrome);display:grid;place-items:center;transition:transform .12s var(--ease)}
+.play:active{transform:scale(.94)}
+.play svg{width:14px;height:14px;fill:var(--chrome-txt)}
+.clock{font-family:var(--mono);font-size:20px;min-width:92px}
+.tc{display:flex;flex-direction:column;font-size:12px;color:var(--chrome-dim)}
+.tc span:last-child{font-family:var(--mono);font-size:14px;color:var(--chrome-txt)}
+.stat{margin-left:auto;display:flex;align-items:center;gap:8px;color:#F0B9A9}
+.stat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec)}
+.title{background:var(--canvas);padding:14px 20px 10px;border-bottom:1px solid var(--line)}
+.title h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.title p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.title code{font-family:var(--mono);font-size:12.5px}
+.title .fake{border:1px dashed var(--line);border-radius:6px;padding:0 6px;font-size:12px}
+.work{background:var(--canvas);display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.left{display:grid;grid-template-rows:auto 1fr;min-height:0;border-right:1px solid var(--line)}
+.tracks{padding:12px 20px 6px;position:relative}
+.tr{display:grid;grid-template-columns:96px 1fr;align-items:center;height:40px;border-bottom:1px solid var(--line)}
+.tr .nm{font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.tr .nm i{width:10px;height:10px;border-radius:3px}
+.lane{position:relative;height:24px}
+.clip{all:unset;position:absolute;top:0;height:24px;border-radius:5px;min-width:6px;box-sizing:border-box;cursor:pointer;color:#fff;font-size:11.5px;line-height:24px;padding:0 6px;white-space:nowrap;overflow:hidden;opacity:.28;transition:opacity .2s var(--ease)}
+.clip.done{opacity:1}
+.clip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--txt)}
+.ruler{display:grid;grid-template-columns:96px 1fr;font-family:var(--mono);font-size:11px;color:var(--dim);height:18px}
+.ruler div{position:relative} .ruler i{position:absolute;transform:translateX(-50%);font-style:normal}
+.head{position:absolute;top:12px;bottom:22px;width:2px;background:var(--rec);pointer-events:none;margin-left:116px}
+.log{overflow:auto;padding:4px 20px 20px;font-family:var(--mono);font-size:12.5px}
+.log h2{font-family:var(--sans);font-size:13px;font-weight:600;margin:10px 0 6px}
+.ev{display:grid;grid-template-columns:64px 18px 1fr;gap:6px;padding:3px 0;border-bottom:1px dotted var(--line)}
+.ev .t{color:var(--dim)} .ev i{width:8px;height:8px;border-radius:2px;margin-top:5px}
+.ev.sel{background:var(--card)}
+.right{overflow:auto;padding:14px 18px}
+.right h2{font-size:13px;font-weight:600;margin:0 0 8px}
+.take{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.take .h{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}
+.take .sv{font-weight:500;font-size:12px;color:var(--dim)}
+.take .loc{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.take p{margin:6px 0 0;font-size:13px}
+.take.drop{background:transparent;border-style:dashed;color:var(--dim)}
+.wait{color:var(--dim);font-size:13px}
+
+/* approvals */
+#approvals{background:var(--canvas);grid-template-columns:380px 1fr;height:100vh}
+.q{border-right:1px solid var(--line);padding:16px 0;overflow:auto}
+.q h1{font-size:19px;margin:0 18px 10px}
+.q h2{font-size:12.5px;color:var(--dim);margin:14px 18px 4px;font-weight:500}
+.qi{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;padding:10px 18px}
+.qi:hover{background:var(--card)} .qi[aria-selected="true"]{background:var(--card);box-shadow:inset 3px 0 0 var(--rec)}
+.qi .a{font-weight:600} .qi .t{font-family:var(--mono);font-size:12px;color:var(--dim)} .qi .x{font-size:12.5px;color:var(--rec);text-align:right} .qi .w{font-size:12.5px;color:var(--dim);text-align:right}
+.qi.done .a{font-weight:500;color:var(--dim)} .qi.done .x{color:var(--dim)}
+.rq{padding:20px 28px;overflow:auto}
+.rq h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.rq .why{color:var(--dim);margin:0 0 16px;max-width:68ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 16px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.facts dt{font-size:12px;color:var(--dim)} .facts dd{margin:0;font-size:13.5px} .facts code{font-family:var(--mono);font-size:12.5px}
+.master{margin-top:16px;background:var(--chrome);color:var(--chrome-txt);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.arm{width:42px;height:42px;border-radius:50%;border:2px solid var(--rec);background:transparent;display:grid;place-items:center;transition:background .15s var(--ease),transform .12s var(--ease)}
+.arm::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--rec)}
+.arm[aria-pressed="true"]{background:var(--rec)} .arm[aria-pressed="true"]::after{background:#fff}
+.arm:active{transform:scale(.94)}
+.btn{border:1px solid var(--chrome-line);background:var(--chrome-2);color:var(--chrome-txt);padding:8px 14px;border-radius:7px}
+.btn.go{background:var(--rec);border-color:var(--rec);font-weight:600}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.master p{margin:0;font-size:13px;color:var(--chrome-dim);flex-basis:100%}
+.done-note{color:var(--dim);font-size:13px}
+@media (max-width:1100px){body{grid-template-columns:1fr}aside{display:none}.work{grid-template-columns:1fr}#approvals{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">DevPilot</div>
+  <button data-view="run" aria-current="page">Runs</button>
+  <button data-view="approvals">Approvals <span class="c" id="pc"></span></button>
+  <h2>Recent runs</h2>
+  <div class="sess on"><b>#87 Add rate limiting</b>payments-api<span class="mini" id="mini"></span></div>
+</aside>
+<section class="view on" id="run"></section>
+<section class="view" id="approvals"></section>
+<div class="proto">Prototype C, sample data</div>
+<script src="../shared/data.js"></script>
+<script>
+const S=window.SAMPLE, R=S.run, T=R.durationMs;
+const col={model:"var(--indigo)",tool:"var(--clay)",system:"var(--sage)",gate:"var(--rec)"};
+const names={model:"Model",tool:"Tools",system:"System",gate:"Proposals"};
+let pos=T, playing=false, raf=null, sel=8;
+document.getElementById("mini").innerHTML=S.steps.map(s=>`<i style="left:${s.t0/T*100}%;width:max(2px,${(s.t1-s.t0)/T*100}%);background:${col[s.kind]};top:${["model","tool","system","gate"].indexOf(s.kind)*2.4}px"></i>`).join("");
+
+function renderRun(){
+  const el=document.getElementById("run");
+  el.innerHTML=`
+  <div class="transport">
+    <button class="play" id="play" aria-label="Replay run"><svg viewBox="0 0 14 14" id="ico"><path d="M3 1.5v11l9-5.5z"/></svg></button>
+    <span class="clock" id="clock"></span>
+    <div class="tc"><span>Input tokens</span><span id="tin"></span></div>
+    <div class="tc"><span>Output tokens</span><span id="tout"></span></div>
+    <div class="tc"><span>Estimated cost</span><span>none</span></div>
+    <span class="stat">Waiting for your approval</span>
+  </div>
+  <div class="title"><h1>Review of PR #${R.pr.number}: ${R.pr.title}</h1>
+    <p><code>${R.repo}</code>, ${R.agent.name} ${R.agent.version} <code>${R.agent.hash}</code>, started ${R.startedAt}. Provider <span class="fake">${R.provider}</span></p></div>
+  <div class="work">
+    <div class="left">
+      <div class="tracks" id="tracks">
+        ${["model","tool","system","gate"].map(k=>`<div class="tr"><span class="nm"><i style="background:${col[k]}"></i>${names[k]}</span><div class="lane">${S.steps.filter(s=>s.kind===k).map(s=>`<button class="clip" data-id="${s.id}" aria-label="${s.name}, ${fmtMs(s.t1-s.t0)}" style="left:${s.t0/T*100}%;width:${(s.t1-s.t0)/T*100}%;background:${col[k]}">${(s.t1-s.t0)/T>.1?s.name:""}</button>`).join("")}</div></div>`).join("")}
+        <div class="ruler"><span></span><div>${[0,5,10,15,20].map(s=>`<i style="left:${s*1000/T*100}%">${s}s</i>`).join("")}</div></div>
+        <div class="head" id="head"></div>
+      </div>
+      <div class="log"><h2>Event log</h2><div id="log"></div></div>
+    </div>
+    <div class="right"><h2>Findings</h2><div id="takes"></div></div>
+  </div>`;
+  el.querySelector("#play").onclick=toggle;
+  el.querySelectorAll(".clip").forEach(c=>c.onclick=()=>{sel=+c.dataset.id;update()});
+  update();
+}
+function update(){
+  const tr=document.getElementById("tracks"), laneW=tr.querySelector(".lane").clientWidth;
+  document.getElementById("head").style.left=(pos/T*laneW)+"px";
+  document.getElementById("clock").textContent=(pos/1000).toFixed(1).padStart(4,"0")+" s";
+  const doneSteps=S.steps.filter(s=>s.t1<=pos);
+  const tok=k=>doneSteps.reduce((a,s)=>a+(s.detail[k]||0),0);
+  document.getElementById("tin").textContent=fmtN(tok("input_tokens"));
+  document.getElementById("tout").textContent=fmtN(tok("output_tokens"));
+  document.querySelectorAll(".clip").forEach(c=>{const s=S.steps[c.dataset.id-1];c.classList.toggle("done",s.t0<=pos);c.setAttribute("aria-pressed",s.id===sel)});
+  document.getElementById("log").innerHTML=S.steps.filter(s=>s.t0<=pos).map(s=>`<div class="ev ${s.id===sel?"sel":""}"><span class="t">+${(s.t0/1000).toFixed(2)}s</span><i style="background:${col[s.kind]}"></i><span>${s.name} ${Object.entries(s.detail).slice(0,2).map(([k,v])=>`${k}=${Array.isArray(v)?v.join(","):v}`).join(" ")}</span></div>`).join("");
+  const reviewed=pos>=S.steps[9].t1;
+  document.getElementById("takes").innerHTML=reviewed?S.findings.map(f=>`<div class="take"><div class="h"><span>${f.title}</span><span class="sv">${f.severity}</span></div><div class="loc">${f.file}:${f.line}</div><p>${f.body}</p></div>`).join("")+S.dropped.map(d=>`<div class="take drop"><div class="h"><span><s>${d.title}</s></span><span class="sv">removed</span></div><p>${d.reason}</p></div>`).join("")
+    :`<p class="wait">Findings appear once line references are validated, at ${fmtMs(S.steps[9].t1)}.</p>`;
+}
+function toggle(){
+  playing=!playing;
+  document.getElementById("ico").innerHTML=playing?'<path d="M3 1.5h3v11H3zM8 1.5h3v11H8z"/>':'<path d="M3 1.5v11l9-5.5z"/>';
+  if(!playing){cancelAnimationFrame(raf);return}
+  if(pos>=T)pos=0;
+  let last=performance.now();
+  const step=now=>{pos=Math.min(T,pos+(now-last)*2.5);last=now;update();
+    if(pos<T&&playing)raf=requestAnimationFrame(step);else{playing=false;document.getElementById("ico").innerHTML='<path d="M3 1.5v11l9-5.5z"/>'}};
+  raf=requestAnimationFrame(step);
+}
+window.addEventListener("resize",()=>document.getElementById("run").classList.contains("on")&&update());
+
+let cur=S.approvals[0].id;
+function renderAp(){
+  const el=document.getElementById("approvals"), a=S.approvals.find(x=>x.id===cur);
+  const pend=S.approvals.filter(x=>x.status==="pending"), done=S.approvals.filter(x=>x.status!=="pending");
+  document.getElementById("pc").textContent=pend.length||"";
+  const it=x=>`<button class="qi ${x.status!=="pending"?"done":""}" role="option" aria-selected="${x.id===cur}" data-id="${x.id}"><span class="a">${x.action}</span><span class="w">${x.requestedAt}</span><span class="t">${x.target}</span><span class="x">${x.status==="pending"?x.expires:x.status==="executed"?"posted":"rejected"}</span></button>`;
+  const cms=a.id==="apr_0311"?S.findings:S.findings.slice(0,a.comments);
+  el.innerHTML=`<div class="q"><h1>Approvals</h1><h2>Waiting for you</h2><div role="listbox" aria-label="Waiting">${pend.map(it).join("")}</div><h2>Decided</h2><div role="listbox" aria-label="Decided">${done.map(it).join("")}</div></div>
+  <div class="rq"><h2>${a.action} on ${a.target}</h2><p class="why">Proposed by ${a.run}. Nothing is posted until you approve this exact content.</p>
+   <dl class="facts"><div><dt>Comments</dt><dd>${a.comments}</dd></div><div><dt>Permission</dt><dd><code>${a.permission}</code></dd></div><div><dt>Fingerprint</dt><dd><code>${a.sha}</code></dd></div><div><dt>${a.status==="pending"?"Expires":"Decision"}</dt><dd>${a.status==="pending"?a.expires:(a.status==="executed"?"Posted":"Rejected")+" by "+a.decidedBy}</dd></div></dl>
+   ${cms.map(f=>`<div class="take"><div class="loc">${f.file}:${f.line}</div><p><b>${f.title}.</b> ${f.body}</p></div>`).join("")}
+   ${a.status==="pending"?`<div class="master"><button class="arm" id="arm" aria-pressed="false" aria-label="Arm posting"></button>
+     <button class="btn go" id="go" disabled>Post ${a.comments} comment${a.comments>1?"s":""}</button><button class="btn" id="rej">Reject</button>
+     <p>Arm first, then post. Rejecting discards the comments; the run stays on record.</p></div>`:`<p class="done-note">${a.status==="executed"?"Posted. In this prototype no request is sent.":"Rejected. Nothing was posted."}</p>`}
+  </div>`;
+  el.querySelectorAll(".qi").forEach(b=>b.onclick=()=>{cur=b.dataset.id;renderAp()});
+  const arm=el.querySelector("#arm"), go=el.querySelector("#go");
+  if(arm){arm.onclick=()=>{const on=arm.getAttribute("aria-pressed")!=="true";arm.setAttribute("aria-pressed",on);go.disabled=!on};
+    go.onclick=()=>{a.status="executed";a.decidedBy="you";renderAp()}; el.querySelector("#rej").onclick=()=>{a.status="rejected";a.decidedBy="you";renderAp()};}
+}
+document.querySelectorAll("aside [data-view]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("aside [data-view]").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===b.dataset.view));
+  if(b.dataset.view==="run")update();
+});
+renderRun(); renderAp();
+</script>
+</body>
+</html>

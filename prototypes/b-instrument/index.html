@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B: Instrument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --panel:#3A444E; --panel-2:#323B44; --bezel:#4D5964; --edge:#28303A;
+  --lbl:#AEB9C2; --txt:#E8ECEE; --dim:#86929C;
+  --screen:#DCE5D5; --screen-2:#CFDBC8; --grid:#BFCDB8; --scr-ink:#1D2B22; --scr-dim:#55665A;
+  --ch-model:#1F5C3F; --ch-tool:#8A5A0B; --ch-system:#46525D; --ch-gate:#B0352B;
+  --lamp:#E2A93B; --warn:#E0745C;
+  --sans:"IBM Plex Sans Condensed",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box} code,pre,.code,.mono{font-variant-ligatures:none} html,body{margin:0;min-height:100%}
+body{font:14px/1.45 var(--sans);background:var(--panel);color:var(--txt);font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.proto{position:fixed;right:12px;bottom:12px;background:var(--screen);color:var(--scr-ink);font-size:12px;padding:5px 10px;border-radius:3px;z-index:9}
+
+.top{display:flex;align-items:center;gap:22px;padding:10px 20px;background:var(--panel-2);border-bottom:1px solid var(--edge)}
+.brand{font-weight:600;letter-spacing:.01em}
+.tabs{display:flex;gap:2px}
+.tabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:3px;color:var(--lbl)}
+.tabs button[aria-current="page"]{background:var(--panel);color:var(--txt);box-shadow:inset 0 -2px 0 var(--lamp)}
+.tabs .c{color:var(--lamp);font-family:var(--mono);font-size:12px;margin-left:6px}
+.top .ws{margin-left:auto;color:var(--dim);font-size:13px}
+.view{display:none} .view.on{display:block}
+
+.idbar{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:16px 20px 12px}
+.idbar h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.005em}
+.idbar .sub{color:var(--lbl);font-size:13px}
+.idbar .sub code{font-family:var(--mono);font-size:12px}
+.lamp{display:inline-flex;align-items:center;gap:8px;color:var(--lamp);font-weight:500}
+.lamp::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 3px rgba(226,169,59,.18)}
+
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;padding:0 20px 20px}
+.unit{background:var(--panel-2);border:1px solid var(--edge);border-radius:4px;padding:12px}
+.unit>h2{font-size:13px;font-weight:500;color:var(--lbl);margin:0 0 10px}
+
+/* scope screen */
+.screen{background:var(--screen);border-radius:3px;padding:10px 12px 8px;color:var(--scr-ink);position:relative;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 36px;background-position:0 8px}
+.lane{display:grid;grid-template-columns:88px 1fr;align-items:center;height:36px}
+.lane .ln{font-size:12.5px;color:var(--scr-dim)}
+.track{position:relative;height:18px}
+.blk{all:unset;position:absolute;top:0;height:18px;border-radius:2px;cursor:pointer;min-width:5px;box-sizing:border-box}
+.blk.model{background:var(--ch-model)} .blk.tool{background:var(--ch-tool)} .blk.system{background:var(--ch-system)} .blk.gate{background:var(--ch-gate)}
+.blk[aria-pressed="true"]{outline:2px solid var(--scr-ink);outline-offset:2px}
+.blk span{position:absolute;left:6px;top:0;line-height:18px;font-size:11.5px;color:#EEF3EA;white-space:nowrap;overflow:hidden;right:4px}
+.axis{display:grid;grid-template-columns:88px 1fr;margin-top:4px}
+.ticks{position:relative;height:16px;font-family:var(--mono);font-size:11px;color:var(--scr-dim)}
+.ticks i{position:absolute;top:0;transform:translateX(-50%);font-style:normal}
+.cursor{position:absolute;top:6px;bottom:22px;width:0;border-left:1px dashed var(--ch-gate);pointer-events:none}
+
+.probe{margin-top:12px;display:grid;grid-template-columns:200px 1fr;gap:14px}
+.probe .ttl{font-size:16px;font-weight:600}
+.probe .ttl code{font-family:var(--mono);font-size:14px}
+.probe .kd{font-size:12.5px;color:var(--lbl)}
+.probe dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:13px}
+.probe dt{color:var(--lbl)} .probe dd{margin:0;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+
+/* readouts */
+.ro{display:grid;gap:10px}
+.r{border-bottom:1px solid var(--bezel);padding-bottom:9px}
+.r:last-child{border:0}
+.r .l{font-size:12.5px;color:var(--lbl)}
+.r .v{font-family:var(--mono);font-size:22px;line-height:1.2;letter-spacing:-.02em}
+.r .v small{font-size:13px;color:var(--dim);margin-left:4px;letter-spacing:0}
+.r .v.s{font-size:14px;letter-spacing:0}
+.flag{display:inline-block;font-size:12px;border:1px solid var(--bezel);border-radius:3px;padding:0 6px;color:var(--lbl)}
+
+/* findings */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:500;color:var(--lbl);font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--bezel)}
+td{padding:8px;border-bottom:1px solid var(--bezel);vertical-align:top}
+td code{font-family:var(--mono);font-size:12.5px;color:var(--lbl)}
+.sev{display:inline-flex;gap:3px} .sev i{width:6px;height:14px;background:var(--bezel);border-radius:1px}
+.sev.high i{background:var(--warn)} .sev.medium i:nth-child(-n+2){background:var(--lamp)} .sev.low i:first-child{background:var(--lbl)}
+tr.f button{all:unset;cursor:pointer} tr.f button:hover{text-decoration:underline}
+tr.body td{color:var(--lbl);padding-top:0} tr.body p{margin:0;max-width:80ch}
+tr.drop td{color:var(--dim)}
+
+/* approvals */
+.apg{display:grid;grid-template-columns:400px minmax(0,1fr);gap:14px;padding:16px 20px}
+.qi{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;padding:10px;border-radius:3px}
+.qi:hover{background:var(--panel)} .qi[aria-selected="true"]{background:var(--panel);box-shadow:inset 3px 0 0 var(--lamp)}
+.qi .a{font-weight:500} .qi .t{font-family:var(--mono);font-size:12px;color:var(--lbl)} .qi .x{font-size:12.5px;color:var(--lamp);text-align:right} .qi .w{font-size:12.5px;color:var(--dim);text-align:right}
+.qi.done .a{color:var(--lbl)} .qi.done .x{color:var(--dim)}
+.grp{font-size:12.5px;color:var(--lbl);margin:12px 0 4px 10px}
+.req h1{font-size:19px;margin:0 0 4px;font-weight:600}
+.req .why{color:var(--lbl);margin:0 0 14px;max-width:70ch}
+.ro4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.pl{background:var(--screen);color:var(--scr-ink);border-radius:3px;padding:6px 12px;margin-bottom:14px}
+.pl .c{padding:8px 0;border-bottom:1px solid var(--grid)} .pl .c:last-child{border:0}
+.pl .loc{font-family:var(--mono);font-size:12px;color:var(--scr-dim)} .pl p{margin:2px 0 0;max-width:78ch}
+.interlock{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--bezel);border-radius:4px;padding:12px}
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.sw input{appearance:none;width:42px;height:22px;border-radius:11px;background:var(--edge);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--lbl);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.sw input:checked{background:var(--ch-gate)} .sw input:checked::after{transform:translateX(20px);background:#fff}
+.btn{border:1px solid var(--bezel);background:var(--panel);padding:7px 14px;border-radius:3px}
+.btn.go{background:var(--ch-gate);border-color:var(--ch-gate);color:#fff;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:13px;color:var(--lbl);margin:0}
+@media (max-width:1000px){.deck,.apg{grid-template-columns:1fr}.probe{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand">DevPilot</span>
+  <div class="tabs" role="tablist">
+    <button data-view="run" aria-current="page">Runs</button>
+    <button data-view="approvals">Approvals<span class="c" id="pc"></span></button>
+  </div>
+  <span class="ws">Workspace: personal</span>
+</div>
+<main>
+  <section class="view on" id="run"></section>
+  <section class="view" id="approvals"></section>
+</main>
+<div class="proto">Prototype B, sample data</div>
+<script src="../shared/data.js"></script>
+<script>
+const S=window.SAMPLE, R=S.run, T=R.durationMs;
+const lanes=[["model","Model"],["tool","Tools"],["system","System"],["gate","Proposals"]];
+let sel=8;
+function renderRun(){
+  const el=document.getElementById("run");
+  const ticks=[0,2.5,5,7.5,10,12.5,15,17.5,20].map(s=>`<i style="left:${s*1000/T*100}%">${s}s</i>`).join("");
+  el.innerHTML=`
+  <div class="idbar"><h1>PR #${R.pr.number}: ${R.pr.title}</h1>
+    <span class="sub"><code>${R.repo}</code></span><span class="sub"><code>${R.id}</code></span>
+    <span class="lamp">Waiting for approval</span></div>
+  <div class="deck">
+    <div>
+      <div class="unit"><h2>Timeline, ${fmtMs(T)} total. Select a block to inspect it.</h2>
+        <div class="screen" id="scr">
+          ${lanes.map(([k,l])=>`<div class="lane"><span class="ln">${l}</span><div class="track">${S.steps.filter(s=>s.kind===k).map(s=>`<button class="blk ${k}" data-id="${s.id}" aria-pressed="${s.id===sel}" aria-label="${s.name}, ${fmtMs(s.t1-s.t0)}" style="left:${s.t0/T*100}%;width:${(s.t1-s.t0)/T*100}%">${(s.t1-s.t0)/T>.12?`<span>${s.name}</span>`:""}</button>`).join("")}</div></div>`).join("")}
+          <div class="axis"><span></span><div class="ticks">${ticks}</div></div>
+        </div>
+        <div class="probe" id="probe"></div>
+      </div>
+      <div class="unit" style="margin-top:14px"><h2>Findings: ${S.findings.length} kept, ${S.dropped.length} removed by validation</h2>
+        <table><thead><tr><th style="width:70px">Severity</th><th>Finding</th><th style="width:230px">Location</th></tr></thead><tbody>
+        ${S.findings.map(f=>`<tr class="f"><td><span class="sev ${f.severity}" aria-label="${f.severity}"><i></i><i></i><i></i></span></td><td><button aria-expanded="false" data-f="${f.id}">${f.title}</button></td><td><code>${f.file.split("/").pop()}:${f.line}</code></td></tr>
+          <tr class="body" id="b${f.id}" hidden><td></td><td colspan="2"><p>${f.body}</p></td></tr>`).join("")}
+        ${S.dropped.map(d=>`<tr class="drop"><td>removed</td><td>${d.title}. ${d.reason}</td><td><code>${d.file.split("/").pop()}:${d.line}</code></td></tr>`).join("")}
+        </tbody></table></div>
+    </div>
+    <div class="unit ro"><h2>Readouts</h2>
+      <div class="r"><div class="l">Duration</div><div class="v">${(T/1000).toFixed(1)}<small>s</small></div></div>
+      <div class="r"><div class="l">Input tokens</div><div class="v">${fmtN(R.tokens.input)}</div></div>
+      <div class="r"><div class="l">Output tokens</div><div class="v">${fmtN(R.tokens.output)}</div></div>
+      <div class="r"><div class="l">Estimated cost</div><div class="v s">None. <span class="flag">${R.provider}</span></div></div>
+      <div class="r"><div class="l">Agent</div><div class="v s">${R.agent.name} ${R.agent.version} <code style="color:var(--dim)">${R.agent.hash}</code></div></div>
+      <div class="r"><div class="l">Started</div><div class="v s">${R.startedAt}</div></div>
+      <div class="r"><div class="l">Trigger</div><div class="v s">${R.trigger}</div></div>
+    </div>
+  </div>`;
+  el.querySelectorAll(".blk").forEach(b=>b.onclick=()=>{sel=+b.dataset.id;el.querySelectorAll(".blk").forEach(x=>x.setAttribute("aria-pressed",x===b));probe()});
+  el.querySelectorAll("tr.f button").forEach(b=>b.onclick=()=>{const r=document.getElementById("b"+b.dataset.f);r.hidden=!r.hidden;b.setAttribute("aria-expanded",!r.hidden)});
+  probe();
+}
+function probe(){
+  const s=S.steps.find(x=>x.id===sel);
+  const kind={model:"Model call",tool:"Tool call",system:"System step",gate:"Proposal"}[s.kind];
+  document.getElementById("probe").innerHTML=`<div><div class="kd">Step ${s.id} of ${S.steps.length}, ${kind}</div><div class="ttl">${s.kind==="tool"?`<code>${s.name}</code>`:s.name}</div><div class="kd">${fmtMs(s.t0)} to ${fmtMs(s.t1)}, took ${fmtMs(s.t1-s.t0)}</div></div>
+   <dl>${Object.entries(s.detail).map(([k,v])=>`<dt>${k.replace(/_/g," ")}</dt><dd>${Array.isArray(v)?v.join(", "):typeof v==="number"?fmtN(v):v}</dd>`).join("")}</dl>`;
+}
+
+let cur=S.approvals[0].id;
+function renderAp(){
+  const el=document.getElementById("approvals"), a=S.approvals.find(x=>x.id===cur);
+  const pend=S.approvals.filter(x=>x.status==="pending"), done=S.approvals.filter(x=>x.status!=="pending");
+  document.getElementById("pc").textContent=pend.length||"";
+  const it=x=>`<button class="qi ${x.status!=="pending"?"done":""}" role="option" aria-selected="${x.id===cur}" data-id="${x.id}"><span class="a">${x.action}</span><span class="w">${x.requestedAt}</span><span class="t">${x.target}</span><span class="x">${x.status==="pending"?x.expires:x.status==="executed"?"posted":"rejected"}</span></button>`;
+  const cms=a.id==="apr_0311"?S.findings:S.findings.slice(0,a.comments);
+  el.innerHTML=`<div class="apg">
+   <div class="unit"><h2>Queue</h2><div class="grp">Waiting (${pend.length})</div><div role="listbox" aria-label="Waiting">${pend.map(it).join("")}</div><div class="grp">Decided</div><div role="listbox" aria-label="Decided">${done.map(it).join("")}</div></div>
+   <div class="unit req"><h1>${a.action} on ${a.target}</h1>
+    <p class="why">Proposed by ${a.run}. Nothing is posted until this exact content is approved.</p>
+    <div class="ro4">
+      <div class="r"><div class="l">Comments</div><div class="v">${a.comments}</div></div>
+      <div class="r"><div class="l">Permission</div><div class="v s"><code>${a.permission}</code></div></div>
+      <div class="r"><div class="l">Fingerprint</div><div class="v s"><code>${a.sha}</code></div></div>
+      <div class="r"><div class="l">${a.status==="pending"?"Expires":"Decision"}</div><div class="v s">${a.status==="pending"?a.expires:(a.status==="executed"?"posted":"rejected")+", by "+a.decidedBy}</div></div>
+    </div>
+    <div class="pl">${cms.map(f=>`<div class="c"><div class="loc">${f.file}:${f.line}</div><p><b>${f.title}.</b> ${f.body}</p></div>`).join("")}</div>
+    ${a.status==="pending"?`<div class="interlock">
+      <label class="sw"><input type="checkbox" id="arm"> Arm: I have read the content above</label>
+      <button class="btn go" id="go" disabled>Post ${a.comments} comment${a.comments>1?"s":""}</button>
+      <button class="btn" id="rej">Reject</button>
+      <p class="note">Rejecting discards the comments. The run stays on record.</p></div>`
+    :`<p class="note">${a.status==="executed"?"Posted. In this prototype no request is sent.":"Rejected. Nothing was posted."}</p>`}
+   </div></div>`;
+  el.querySelectorAll(".qi").forEach(b=>b.onclick=()=>{cur=b.dataset.id;renderAp()});
+  const arm=el.querySelector("#arm"), go=el.querySelector("#go");
+  if(arm){arm.onchange=()=>go.disabled=!arm.checked; go.onclick=()=>{a.status="executed";a.decidedBy="you";renderAp()}; el.querySelector("#rej").onclick=()=>{a.status="rejected";a.decidedBy="you";renderAp()};}
+}
+document.querySelectorAll(".tabs [data-view]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs [data-view]").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===b.dataset.view));
+});
+renderRun(); renderAp();
+</script>
+</body>
+</html>
